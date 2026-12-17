@@ -382,7 +382,7 @@ test("a model is given a thinking level its metadata lacks: the picker offers ev
 
     // A level it has changes nothing: no override is made.
     await app.customProviders.ensureThinking("thinker-box", "thinker", "low");
-    assert.equal(read().providers["thinker-box"].modelOverrides, undefined);
+    assert.equal(read().providers["thinker-box"]?.modelOverrides, undefined);
 
     await app.customProviders.ensureThinking("thinker-box", "thinker", "max");
     assert.deepEqual(getSupportedThinkingLevels(model()), [
@@ -393,13 +393,13 @@ test("a model is given a thinking level its metadata lacks: the picker offers ev
         "high",
         "max",
     ]);
-    assert.deepEqual(read().providers["thinker-box"].modelOverrides, {
+    assert.deepEqual(read().providers["thinker-box"]?.modelOverrides, {
         thinker: { thinkingLevelMap: { max: "max" }, reasoning: true },
     });
 
     // Another level joins it, and the first stays.
     await app.customProviders.ensureThinking("thinker-box", "thinker", "xhigh");
-    assert.deepEqual(read().providers["thinker-box"].modelOverrides, {
+    assert.deepEqual(read().providers["thinker-box"]?.modelOverrides, {
         thinker: { thinkingLevelMap: { max: "max", xhigh: "xhigh" }, reasoning: true },
     });
 });
