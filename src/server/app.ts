@@ -2110,6 +2110,8 @@ export class PocketApp {
             subagentRetire: this.subagentRetire,
             text: Object.freeze({ quoted, defang }),
             thinkingLevels: THINKING_LEVELS,
+            ensureThinking: (provider, modelId, level) =>
+                this.customProviders.ensureThinking(provider, modelId, level),
         };
 
         this.#registry = registry;

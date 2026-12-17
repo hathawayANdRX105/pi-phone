@@ -921,6 +921,11 @@ export interface PocketHost {
     readonly text: { quoted(text: string, max?: number): string; defang(text: string): string };
     /** The thinking levels, lowest first, as a model and a session name them. */
     readonly thinkingLevels: readonly ModelThinkingLevel[];
+    /**
+     * Give a model a thinking level its metadata does not declare (its provider's `modelOverrides` in `models.json`),
+     * so Pi sends the level chosen instead of the nearest one the model lists. A level it has changes nothing.
+     */
+    ensureThinking(provider: string, modelId: string, level: ModelThinkingLevel): Promise<void>;
 }
 
 /**
