@@ -827,6 +827,16 @@ export class CustomProviders {
             }
 
             const file = this.#read();
+
+            // A provider of the app's own (antigravity, an account) is not described by models.json, so there is no
+            // override to give it: Pi keeps the model's own levels.
+            if (
+                !(getBuiltinProviders() as string[]).includes(provider) &&
+                !this.#entries(file).some(([id]) => id === provider)
+            ) {
+                return;
+            }
+
             const providers = isObject(file.providers) ? { ...file.providers } : {};
             const entry: Json = isObject(providers[provider]) ? { ...providers[provider] } : {};
             const overrides: Json = isObject(entry.modelOverrides) ? { ...entry.modelOverrides } : {};

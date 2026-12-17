@@ -67,9 +67,14 @@ function capabilities(model: Model<Api>) {
     return {
         reasoning: model.reasoning === true,
         images: model.input.includes("image"),
-        // Every level: the app offers them all, and one the model does not declare is given to it when it is chosen
-        // (models.json's modelOverrides), so its own list does not hide xhigh or max.
-        levels: model.reasoning ? [...THINKING_LEVELS] : ["off"],
+        // A model with no map of its own offers every level: the app offers them all, and one it does not declare is
+        // given to it when it is chosen (models.json's modelOverrides). A map that is there is someone's own list
+        // (antigravity's variants, an endpoint's form), so it stays as it is.
+        levels: model.reasoning
+            ? model.thinkingLevelMap === undefined
+                ? [...THINKING_LEVELS]
+                : getSupportedThinkingLevels(model)
+            : ["off"],
     };
 }
 
