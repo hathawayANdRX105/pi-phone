@@ -20,6 +20,7 @@
 import { chmodSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { getSupportedThinkingLevels, type ModelThinkingLevel } from "@earendil-works/pi-ai";
 import { getBuiltinProviders } from "@earendil-works/pi-ai/providers/all";
 import { PI_ONLY_PROVIDERS } from "./pi-only-providers.ts";
 import { getAgentDir, ModelRuntime } from "@earendil-works/pi-coding-agent";
@@ -805,6 +806,51 @@ export class CustomProviders {
         }
 
         return modelsOfAnswer(answer);
+    }
+
+    /**
+     * Give a model a thinking level its own metadata does not declare, so Pi sends it as chosen instead of the nearest
+     * one the model lists: it goes into its provider's `modelOverrides.<model>.thinkingLevelMap` in `models.json`, which
+     * Pi reads over the model's map. A level the model has changes nothing.
+     */
+    ensureThinking(provider: string, modelId: string, level: ModelThinkingLevel): Promise<void> {
+        return this.#serial(async () => {
+            const models = this.#models();
+            const model = models.getModel(provider, modelId);
+
+            if (model === undefined) {
+                throw new HttpError(404, "No such model.");
+            }
+
+            if (!model.reasoning || getSupportedThinkingLevels(model).includes(level)) {
+                return;
+            }
+
+            const file = this.#read();
+            const providers = isObject(file.providers) ? { ...file.providers } : {};
+            const entry: Json = isObject(providers[provider]) ? { ...providers[provider] } : {};
+            const overrides: Json = isObject(entry.modelOverrides) ? { ...entry.modelOverrides } : {};
+            const override: Json = isObject(overrides[modelId]) ? { ...overrides[modelId] } : {};
+            const map: Record<string, string | null> = isObject(override.thinkingLevelMap)
+                ? ({ ...override.thinkingLevelMap } as Record<string, string | null>)
+                : {};
+            const sent = model.thinkingLevelMap?.[level];
+
+            // Only this level: the ones the model has stay as they are.
+            map[level] = typeof sent === "string" && sent !== "" ? sent : level;
+            override.thinkingLevelMap = map;
+            // Without reasoning, Pi asks the model for nothing whatever its map says.
+            override.reasoning = true;
+            overrides[modelId] = override;
+            entry.modelOverrides = overrides;
+            providers[provider] = entry;
+
+            const next = { ...file, providers };
+
+            await this.#check(next, provider);
+            this.#write(next);
+            await this.#publish();
+        });
     }
 
     /**
