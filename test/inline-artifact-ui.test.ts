@@ -147,16 +147,25 @@ const said = `${MESSAGE_BOX}.value.startsWith('{"mark"')`;
 
 /**
  * Tap the page's Primary button and read what it put in the message box. The chat may still move under the frame (the
- * reminder's message comes after the turn, and the chat follows the newest), so a tap that landed elsewhere is made
- * again where the button is now.
+ * reminder's message comes after the turn, and the chat follows the newest), so the frame is brought into view and left
+ * to settle first, and a tap that landed elsewhere is made again where the button is now.
+ *
+ * The frame is sandboxed: its inside cannot be read from here, so the button is found by where the page puts it — the
+ * first row of buttons, 8 px of body margin plus the row's 22 px half height down, and 40 px in from the left edge.
  */
 async function report(phone: boolean): Promise<{ mark: string; primary: string; scheme: string; scrolls: boolean }> {
     await page.evaluate(`const box = ${MESSAGE_BOX}; box.value = ""; box.dispatchEvent(new Event("input", { bubbles: true })); return "true";`);
 
     for (let attempt = 0; attempt < 5 && !(await inPage<boolean>(`return JSON.stringify(${said})`)); attempt++) {
+        // In view, and still: the chat follows the newest entry, and a move under the finger loses the tap.
+        await page.evaluate(`${FIGURE}.scrollIntoView({ block: "center" }); return "true";`);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+
         const at = await inPage<{ x: number; y: number }>(`
-            const box = ${FIGURE}.querySelector("iframe").getBoundingClientRect();
-            return JSON.stringify({ x: box.left + 40, y: box.top + 30 });`);
+            const stage = ${FIGURE}.querySelector(".inline-artifact-stage");
+            const box = stage.querySelector("iframe").getBoundingClientRect();
+            const zoom = Number(getComputedStyle(stage).zoom) || 1;
+            return JSON.stringify({ x: box.left + 40 * zoom, y: box.top + 30 * zoom });`);
 
         await (phone ? page.tap(at) : page.click(at));
         await until(async () => await inPage<boolean>(`return JSON.stringify(${said})`), "the words", 3000).catch(() => undefined);
