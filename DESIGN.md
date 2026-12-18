@@ -3746,6 +3746,11 @@ so Pi changes them through the settings tools; "the last session" is the one the
       5 of 5 times, and its page 6 of 6 with `--screen-info={1920x1080}`, nothing else changed (`docs/stealth/datadome.md`).
       Headless only (a window has a real screen); the launch script's stealth mark (`STEALTH_MARK`) changed with it, so
       a Chrome running from before starts again.
+    - **WebGL with the GPU off** (PP-663): a headless Chrome without stealth starts with `--disable-gpu`, and since
+      Chrome 137 that leaves it no WebGL at all: a page asking for a context gets null, and the worker probe reads
+      `Cannot read properties of null (reading 'getExtension')`. `--enable-unsafe-swiftshader` goes with it, so software
+      rendering answers where there is no usable GPU (as a headless Chrome on a CI runner has none); a real GPU is still
+      the one used. Both callers write it (`pi-browser.ts` `#arguments`, `machine-engine.ts` `gpu`).
     - **Workers** (`workers.ts`): the browser's own connection auto-attaches every new target held at its start; a
       service or shared worker gets the identity (`Network.setUserAgentOverride`, kept while its session lasts) and the
       preload (`Runtime.evaluate` before its script: its OffscreenCanvas WebGL), then runs. Dedicated workers the same

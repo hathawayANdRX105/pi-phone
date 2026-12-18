@@ -484,8 +484,10 @@ export function launchScript({ mode = "headless", windows = false, prepare = "",
     }
 
     // With stealth (PP-619): its flags, and no --disable-gpu (it makes WebGL software, which no person's Chrome has).
+    // Without it, `--disable-gpu` comes with `--enable-unsafe-swiftshader`: since Chrome 137 a headless Chrome with the GPU
+    // off has no WebGL at all unless software rendering is allowed (PP-663). A real GPU is still used where there is one.
     const flag = `${featuresFlag(features)}${stealth && !user ? ` ${shellFlags(STEALTH_FLAGS)}` : ""}`;
-    const gpu = stealth ? "" : " --disable-gpu";
+    const gpu = stealth ? "" : " --disable-gpu --enable-unsafe-swiftshader";
     // A headless one's screen too, for every frame (PP-630).
     const headless = stealth ? ` ${shellFlags(HEADLESS_STEALTH_FLAGS)}` : "";
     // The user data dir Chrome runs on: pi-phone's own profile, or your Chrome's copy.

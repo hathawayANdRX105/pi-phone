@@ -155,7 +155,7 @@ test("browser.chromeFeatures: none by default, changed on the owner's card, whos
 
     assert.match((await turn(id, "open on sandbox")).said, /example\.com/);
     assert.ok(launches().length > opened, "launched again");
-    assert.match(launches().at(-1)!, /H="--headless=new --disable-gpu --enable-features=CanvasDrawElement"/);
+    assert.match(launches().at(-1)!, /H="--headless=new --disable-gpu --enable-unsafe-swiftshader --enable-features=CanvasDrawElement"/);
     assert.match(launches().at(-1)!, /^FEATURES="CanvasDrawElement"$/m);
 
     assert.match((await turn(id, "a bad feature", true)).said, /only letters, digits and underscores, like CanvasDrawElement: not Canvas-Draw/);
@@ -245,7 +245,7 @@ test("the launch script starts Chrome with --enable-features, keeps one running 
     // A window has them too, on Linux and on Windows; stopping forgets them.
     assert.match(launchScript({ mode: "window", features: ["CanvasDrawElement"] }), new RegExp(`H="${WINDOW_FLAGS} --enable-features=CanvasDrawElement"`));
     assert.match(launchScript({ mode: "window", windows: true, features: ["CanvasDrawElement"] }), new RegExp(`PI_FLAGS="${WINDOW_FLAGS} --enable-features=CanvasDrawElement"`));
-    assert.match(launchScript({ features: ["CanvasDrawElement"] }), /\*chrome-headless-shell\*\) H="--disable-gpu --enable-features=CanvasDrawElement"/);
+    assert.match(launchScript({ features: ["CanvasDrawElement"] }), /\*chrome-headless-shell\*\) H="--disable-gpu --enable-unsafe-swiftshader --enable-features=CanvasDrawElement"/);
     assert.match(stopScript(), /rm -f "\$P\/mode" "\$P\/features"/);
 });
 

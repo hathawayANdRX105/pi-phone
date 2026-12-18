@@ -97,7 +97,7 @@ before(async () => {
 
         return frame === undefined
             ? undefined
-            : `<!doctype html><title>Runsheet</title><meta name="viewport" content="width=device-width"><h1>Runsheet</h1><iframe src="${frame}" style="width:380px;height:600px;border:0"></iframe>`;
+            : `<!doctype html><title>Runsheet</title><meta name="viewport" content="width=device-width"><h1>Runsheet</h1><iframe src="${frame}" style="width:380px;height:1200px;border:0"></iframe>`;
     });
     rows = serve((path) => (path === "/views" ? VIEWS_PAGE : undefined));
     await new Promise<void>((resolve) => top.listen(0, "127.0.0.1", resolve));

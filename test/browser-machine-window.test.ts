@@ -104,7 +104,7 @@ test("window mode starts the machine's Chrome without --headless, with flags tha
 test("headless stays the default: --headless=new, and no window flags", () => {
     const script = launchScript();
 
-    assert.match(script, /H="--headless=new --disable-gpu"/);
+    assert.match(script, /H="--headless=new --disable-gpu --enable-unsafe-swiftshader"/);
     assert.ok(!script.includes(WINDOW_FLAGS));
     assert.match(launchScript({ mode: "window" }), new RegExp(`H="${WINDOW_FLAGS}"`));
 });

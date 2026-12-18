@@ -34,7 +34,7 @@ const PAGES: Record<string, string> = {
     "/checkout": `<!doctype html><title>Checkout</title><meta name="viewport" content="width=device-width">
         <style>body{margin:8px} iframe{display:block;width:380px;border:1px solid #888;margin:4px 0}</style>
         <p id="out">Your cart</p>
-        <iframe id="pay" src="http://pay.test:PORT/card" style="height:170px"></iframe>
+        <iframe id="pay" src="http://pay.test:PORT/card" style="height:320px"></iframe>
         <iframe id="note" style="height:70px" srcdoc="<label>Gift note <input id=gift></label> <button onclick=&quot;parent.document.getElementById('out').textContent='Note: '+gift.value&quot;>Save note</button>"></iframe>
         <coupon-box></coupon-box>
         <script>

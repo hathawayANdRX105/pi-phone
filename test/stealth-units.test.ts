@@ -211,7 +211,7 @@ test("the machine's launch script with stealth: its flags, no --disable-gpu, the
     assert.match(on, /\[ "\$\(cat "\$P\/stealth" 2>\/dev\/null \|\| echo off\)" = "\$STEALTH" \]/, "a Chrome started otherwise starts again");
     assert.ok(!on.includes("enable-automation"));
     assert.match(off, /STEALTH=off/);
-    assert.match(off, /--headless=new --disable-gpu/);
+    assert.match(off, /--headless=new --disable-gpu --enable-unsafe-swiftshader/);
     assert.match(off, /AGENT_MODE=keep; AGENT=""/, "no user agent");
     assert.ok(!off.includes("AutomationControlled"));
 

@@ -726,6 +726,9 @@ export class ChromeEngine implements BrowserEngine {
     /**
      * Chrome's command line: headless, its DevTools on a port of its own, its profile; with stealth (the setting now), its
      * flags (`withStealth`) and the GPU it has (no `--disable-gpu`, which makes WebGL software).
+     *
+     * `--enable-unsafe-swiftshader` comes with `--disable-gpu` too: since Chrome 137 a headless Chrome with the GPU off has
+     * no WebGL at all unless software rendering is allowed, and a page that asks for a context then gets null (PP-663).
      */
     #arguments(profile: string, agent: string | undefined): string[] {
         const stealthy = this.#stealthOn?.() === true;
@@ -736,7 +739,7 @@ export class ChromeEngine implements BrowserEngine {
             "--headless=new",
             "--remote-debugging-port=0",
             `--user-data-dir=${profile}`,
-            ...(stealthy ? [] : ["--disable-gpu"]),
+            ...(stealthy ? [] : ["--disable-gpu", "--enable-unsafe-swiftshader"]),
             ...withStealth([...BASE_FLAGS, ...this.#flags], stealthy),
             // Its screen for every frame, not only the page's (PP-630).
             ...(stealthy ? HEADLESS_STEALTH_FLAGS : []),
