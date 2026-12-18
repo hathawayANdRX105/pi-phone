@@ -4,7 +4,7 @@ import { render } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { folderColor } from "./avatar.js";
 import { machineNameOf, splitPlace } from "./place.js";
-import { canGoBack, goBack, replaceAddress, startHistory, useBack } from "./back.js";
+import { canGoBack, goBack, replaceAddress, startHistory, systemBack, useBack } from "./back.js";
 import { PeopleButton, PeoplePanel } from "./chat.js";
 import { Composer, openingByAlt, shortModel } from "./composer.js";
 import { stopBetterOnEscape } from "./better.js";
@@ -873,6 +873,9 @@ if (ASSIST || BOARD) {
     startHistory({ home: !wide() });
     startEdgeBack();
     rememberLastSession();
+    // The Android shell's back button and edge gesture come here (`MainActivity.onBackPressed`): the page closes what
+    // it shows, and only when it has nothing left does the window go back out of the app (PP-663).
+    window.__piPhoneBack = systemBack;
 }
 // One hand on a phone: on the conversation, swipe right to go back and left for the Files tile; swipe up from the
 // message box for the places.

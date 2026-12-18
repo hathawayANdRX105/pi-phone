@@ -532,3 +532,20 @@ function listUnderOnFirstTap() {
 export function replaceAddress(path) {
     history.replaceState(history.state, "", path);
 }
+
+/**
+ * The system's back, answered for it (`MainActivity.onBackPressed`): "back" when this module took it — a layer closed,
+ * or a route gone up — and "none" when there is nothing left, so the app's window goes back instead of its page.
+ *
+ * The page owns back here: Android's own `WebView.goBack()` would move history without closing what the page shows, and
+ * then a page traversal of its own would take the person's `popstate` for it and skip the closing (PP-663).
+ */
+export function systemBack() {
+    if (!canGoBack()) {
+        return "none";
+    }
+
+    goBack();
+
+    return "back";
+}

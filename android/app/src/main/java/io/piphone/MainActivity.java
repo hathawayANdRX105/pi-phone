@@ -1156,7 +1156,22 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);
+        // The page owns back: it closes the sheet, drawer or panel on top, then goes to the route under it, and only
+        // says so when there is nothing left (`web/app.js`, `window.__piPhoneBack`). Calling WebView.goBack() here
+        // instead would move history without the page closing what it shows: the two disagree, the page's own
+        // traversals are mistaken for the person's, and a fast gesture leaves the page thrashing history until its
+        // renderer is killed (PP-663).
+        if (web == null || web.getUrl() == null) {
+            moveTaskToBack(true);
+
+            return;
+        }
+
+        // The answer comes back on the UI thread later: the page went back, or there is nothing left to go back to.
+        web.evaluateJavascript("window.__piPhoneBack ? window.__piPhoneBack() : 'none'", (answer) => {
+            if (answer == null || answer.contains("none")) {
+                moveTaskToBack(true);
+            }
+        });
     }
 }

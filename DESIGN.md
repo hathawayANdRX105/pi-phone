@@ -4108,6 +4108,17 @@ so Pi changes them through the settings tools; "the last session" is the one the
   traversal that the app follows, as a swipe back); otherwise (from the list, a notification, or with a layer open) the
   parent takes the subagent's place. Back from the parent then never opens the subagent again. Back itself is
   unchanged. `test/subagents-ui.test.ts`.
+- **Back belongs to the page** (PP-663). `MainActivity.onBackPressed` asks the page and moves nothing itself:
+  `window.__piPhoneBack` (`back.js`'s `systemBack`) answers `"back"` when a layer closed or a route went up, and
+  `"none"` when there is nothing left, which sends the window back out of the app (`moveTaskToBack`). `WebView.canGoBack`
+  and `WebView.goBack` are gone from the shell. They moved history without closing what the page showed, and the page's
+  own `popstate` handler returns early whenever its `expected` traversal is pending, so a person's back that landed in
+  one was taken for the page's own and the layer loop below it was skipped: the sheet stayed open with history moved.
+  Repeated (a fast edge gesture, several taps), each skip left another `reconcile` queued behind a new `traverse` that
+  waited out `TRAVERSE_MS` (500 ms), so the queue grew while the renderer burned through it, and Android ended the page's
+  renderer (a `pi-phone app:` line), which made the activity again: what read as a freeze and a restart. The edge swipe
+  in the page itself (`gestures.js` `startEdgeBack`) is iOS only (`navigator.standalone`); on Android the system's
+  gesture reaches `onBackPressed`, so this is the only path there.
 - **A shown file read again; a subagent's model** (PP-340, pi-pocket #187 and #185): each `openFile` request and each
   pick in the Files tile carries a new `n`, which `FileView` gets as `refresh` and reads the file again on, keeping the
   text on screen until the new text arrives (another path shows the loader). A subagent's top bar line has a model tag
