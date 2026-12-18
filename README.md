@@ -1069,6 +1069,12 @@ No Termux, no laptop, no cloud VM.
   restore** of everything. A restore takes a backup as large as your data (gigabytes): it is sent as it is read, with
   its progress on the button, and refused with the sizes when the phone has no room for it or for what it unpacks to. Scheduled messages and CI watches sleep durably: they hold nothing while they wait, and a
   restart keeps their time.
+- **The phone's own files.** The folder picker's **Phone** place opens `/storage/emulated/0`, where the folders you keep
+your files in live (Download, Documents, pictures, and a shared folder another app made), and a session started there
+reads and writes them with `read`, `write`, `edit` and `bash` like any other folder. Android allows it once, on
+the **All files access** page the picker opens the first time that place is tapped (or Pi's card,
+`show_screen android-all-files`); until then the place says so, and comes back to the folder by itself when you
+return. Nothing else of the phone's is opened up: the page's answer is the whole of the permission.
 - **A safety copy before a one-way upgrade.** Pi 1.8 moved the database to a new format (schema 3) that older builds
   cannot open, as Pi 1.4 did (schema 2); Pi 1.10 keeps the format but stores each session's state in a newer form
   (`pi.live` 4) the next time it writes it, which a build on Pi 1.8 cannot read. On the first start of a build with a
@@ -1296,6 +1302,7 @@ and the new one. Ask "what can you change?" and Pi lists every setting with its 
 | Other devices and people | **Access** (Tailscale), **People** (devices, invites, recovery code) | Yes for listing devices, signing one or all out, or changing a person's role. The recovery code is yours |
 | Push notifications in a browser | **Notifications**: Turn on, Send a test, Remove another browser's | No: a browser asks you itself, on that device |
 | Notifications, screen off, backup | **This phone** | Yes for making a backup. Restoring one is yours |
+| The phone's own files (Android's All files access) | **The folder picker's Phone place**, or Pi's `show_screen android-all-files` card | No: Android's page is yours to answer |
 | The app's language (Auto, English, 简体中文, Tiếng Việt) | **Appearance › Language**, kept with you on every device | "Switch my app to Chinese", "Switch my app to Vietnamese" |
 | Appearance, dictation language | **Appearance** and **Dictation**, per browser tab | Only the theme new browsers start with ("make lantern the default theme") |
 | The mic button in the message box (off by default) | **Dictation**, kept with you on every device | "Show the mic button in my message box" |

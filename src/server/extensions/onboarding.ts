@@ -40,6 +40,7 @@ export const SCREENS = [
     "android-accessibility",
     "android-app-info",
     "android-default-apps",
+    "android-all-files",
     "microphone",
 ] as const;
 /** The most parts a checklist has, and the longest a part's text is. */
@@ -135,7 +136,7 @@ export default function createOnboarding(host: PocketHost) {
             "Put a card in the chat with a button that opens one of the app's screens, or one of Android's (in the pi-phone app on the phone), for the person to act there: " +
             "turn on Accessibility for phone control, allow the microphone, sign in to a provider. Nothing opens until they tap it. " +
             "screen: providers, default-model, appearance, notifications, dictation, voice, assistant, this-phone, phone-control, computer-control, machines, ssh-keys, secrets, pi-browser, web-access, spend, github, hooks; " +
-            "Android's: android-notifications, android-battery (run with the screen off), android-accessibility, android-app-info (Allow restricted settings), android-default-apps (the digital assistant app), microphone.",
+            "Android's: android-notifications, android-battery (run with the screen off), android-accessibility, android-app-info (Allow restricted settings), android-default-apps (the digital assistant app), android-all-files (All files access, so Pi reaches the folders people keep their files in), microphone.",
         parameters: obj({
             screen: union(SCREENS.map((each) => literal(each))),
             why: opt(str({ description: "What they do there, in a sentence, in their language" })),

@@ -52,6 +52,7 @@ const SCREENS = () => ({
     "android-accessibility": { name: t("Android's Accessibility settings"), app: true, open: () => window.PiPhoneApp.openSettings("accessibility") },
     "android-app-info": { name: t("pi's App info"), app: true, open: () => window.PiPhoneApp.openSettings("app-info") },
     "android-default-apps": { name: t("Android's default apps"), app: true, open: () => window.PiPhoneApp.openSettings("assistant") },
+    "android-all-files": { name: t("All files access"), app: true, open: () => window.PiPhoneApp.askAllFiles(false) },
     microphone: { name: t("Microphone"), app: true, open: () => window.PiPhoneApp.askMic() },
 });
 

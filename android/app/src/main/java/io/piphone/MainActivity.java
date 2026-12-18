@@ -11,6 +11,7 @@ import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.os.Build;
+import android.os.Environment;
 import android.os.PowerManager;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -58,6 +59,14 @@ public final class MainActivity extends Activity {
     private static final int FILE_CHOOSER = 1;
     /** Android's answer to the microphone for the page's call (`onPermissionRequest`). */
     private static final int MIC_FOR_PAGE = 8;
+    /** Android's answer to the read and write permissions on versions before 11 (`askAllFiles`). */
+    private static final int ALL_FILES_BEFORE_11 = 9;
+
+    /** Shared storage: `/storage/emulated/0`, as people and Pi's file tools name the phone's files. */
+    private static final String SHARED = "/storage/emulated/0";
+
+    /** Whether the page asked for shared storage while it was away from Android's page; false when it asked nothing. */
+    private volatile boolean afterAllFiles = false;
     private static final String BASE = "http://127.0.0.1:" + PiService.PORT;
     /** The voice call's notification, tapped: show the call of this session (PP-191). */
     static final String EXTRA_VOICE_SHOW = "io.piphone.VOICE_SHOW";
@@ -300,6 +309,31 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> requestPermissions(new String[] {android.Manifest.permission.RECORD_AUDIO}, Dictation.PERMISSION_REQUEST));
         }
 
+        /**
+         * Whether pi-phone may read and write the phone's shared storage (`/storage/emulated/0`), which holds the
+         * folders people keep their files in: the All files access page's answer on Android 11+, the read and write
+         * permissions before it.
+         */
+        @JavascriptInterface
+        public boolean allFilesGranted() {
+            return allFiles();
+        }
+
+        /**
+         * Android's All files access page for pi, where the person allows shared storage once. With `openShared`, the
+         * folder picker opens the phone's files there once they allowed it; without, the page alone is the point.
+         */
+        @JavascriptInterface
+        public void askAllFiles(boolean openShared) {
+            afterAllFiles = openShared;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:" + getPackageName()))));
+                return;
+            }
+            runOnUiThread(() -> requestPermissions(new String[] {android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, ALL_FILES_BEFORE_11));
+        }
+
         /** Listen for one utterance in `language` (BCP 47); events go to `window.__piPhoneSpeech`. */
         @JavascriptInterface
         public void startDictation(String language) {
@@ -528,6 +562,24 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         inFront = true;
+        boolean then = afterAllFiles;
+        afterAllFiles = false;
+        if (!then) {
+            return;
+        }
+        // The page reads this as a folder to go to when storage is allowed, and as a plain answer otherwise
+        // (web/sheets/folder.js): an answer that allowed nothing clears what it said while the page was away.
+        String arrived = allFiles() ? SHARED : "";
+        web.post(() -> web.evaluateJavascript("window.__piPhoneAllFiles && window.__piPhoneAllFiles(" + JSONObject.quote(arrived) + ")", null));
+    }
+
+    /** Whether pi-phone may read and write the phone's shared storage. */
+    private boolean allFiles() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return Environment.isExternalStorageManager();
+        }
+        return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
@@ -545,6 +597,9 @@ public final class MainActivity extends Activity {
             } else {
                 request.deny();
             }
+            return;
+        }
+        if (requestCode == ALL_FILES_BEFORE_11) {
             return;
         }
         super.onRequestPermissionsResult(requestCode, permissions, results);
