@@ -24,6 +24,8 @@ import { t, tx } from "../i18n.js";
 
 /** Whether hidden folders show: kept for the next time the picker opens. */
 const HIDDEN_KEY = "pocket.folderHidden";
+/** Shared storage's whole path, as people and Pi's file tools write it: the folders their files are in. */
+const SHARED = "/storage/emulated/0";
 /** Touch screens go into a folder on a tap; a mouse selects on a click and goes in on a double click. */
 const touch = matchMedia("(pointer: coarse)").matches;
 
@@ -179,6 +181,20 @@ export function CwdSheet({ mode, start, title }) {
     const target = selected ?? folder;
     const here = !forPi && !picking && changing && target !== null && target === view.agent?.cwd;
 
+    const app = window.PiPhoneApp;
+    // Shared storage (`/storage/emulated/0`): the folders people keep their files in, which Android allows pi-phone from
+    // its All files access page (`MainActivity.askAllFiles`). Pi's file tools reach there as they reach anywhere.
+    const shared = app === undefined ? null : SHARED;
+    // Whether Android has allowed it now: read again when the page comes back from the page that asks, and when a folder
+    // in it is picked (the pick's own read answers for a folder Android hides).
+    const [sharedAllowed, setSharedAllowed] = useState(() => app?.allFilesGranted?.() === true);
+    const [askingShared, setAskingShared] = useState(false);
+    /** Android's All files access page, for shared storage it has not allowed yet. */
+    const askShared = () => {
+        setAskingShared(true);
+        app.askAllFiles(true);
+    };
+
     // Closed without a choice: whoever asked hears null.
     useEffect(() => () => {
         if (picking && picked !== null) {
@@ -217,6 +233,11 @@ export function CwdSheet({ mode, start, title }) {
                     setMissing(path);
                     setMissingWhy(missingFolder(error, path) ? null : error.message);
                     setEditing(null);
+                } else if (path === SHARED && app !== undefined && (error.status === 403 || (error.status === 400 && /cannot read/i.test(error.english ?? "")))) {
+                    // Android has not allowed shared storage: the server cannot read it either, so the person allows it
+                    // first, and the page opens there by itself once they do.
+                    setSharedAllowed(false);
+                    askShared();
                 } else if (listing) {
                     notify("error", error.message);
                 } else {
@@ -469,18 +490,59 @@ export function CwdSheet({ mode, start, title }) {
         }
     }, [machines.length]);
     const onMachine = splitPlace(folder ?? "").machineId;
+    // Back from Android's page: the folder it asked for opens once storage is allowed. `MainActivity.onResume` calls
+    // this when it comes back, and the page reads it again whenever it is shown again: after a restart of the page's
+    // renderer the call is gone, and the answer has to come from the permission itself.
+    useEffect(() => {
+        const arrived = (path) => {
+            setSharedAllowed(app?.allFilesGranted?.() === true);
+            setAskingShared(false);
+            // Nothing allowed: the page came back empty, and the note under the list goes.
+            if (path) {
+                load(path);
+            }
+        };
+
+        window.__piPhoneAllFiles = arrived;
+
+        const shown = () => {
+            if (document.visibilityState !== "visible" || app?.allFilesGranted?.() !== true) {
+                return;
+            }
+
+            setSharedAllowed(true);
+
+            if (askingShared) {
+                arrived(SHARED);
+            }
+        };
+
+        document.addEventListener("visibilitychange", shown);
+
+        return () => {
+            document.removeEventListener("visibilitychange", shown);
+
+            if (window.__piPhoneAllFiles === arrived) {
+                delete window.__piPhoneAllFiles;
+            }
+        };
+    }, [askingShared]);
     const places = [
         ...(home ? [{ path: home, name: t("Home"), icon: "home" }] : []),
         { path: "/", name: t("Computer"), icon: "monitor" },
+        // A folder here that the pick refuses for want of the permission says what to allow, where (`load`'s 403).
+        ...(shared === null ? [] : [{ path: shared, name: t("Phone"), icon: "folder", shared: true }]),
     ];
 
-    const place = (path, name, icon, key = null) => html`<button
+    const place = (path, name, icon, key = null, isShared = false) => html`<button
         key=${path}
         type="button"
         class=${`fp-place ${path === folder ? "on" : ""}`}
-        title=${shortPath(path, home)}
+        title=${isShared ? t("Your files on this phone: downloads, pictures, other folders. Android asks for all-files access the first time.") : shortPath(path, home)}
         aria-current=${path === folder ? "location" : undefined}
-        onClick=${() => load(path)}
+        onClick=${() =>
+            // Shared storage asks Android first when it is not allowed yet (`askAllFiles`); the page reads what to open.
+            isShared && !sharedAllowed ? askShared() : load(path)}
     >
         <${Icon} name=${icon} size=${16} />
         <span>${name}</span>
@@ -605,7 +667,7 @@ export function CwdSheet({ mode, start, title }) {
         }
         <div class="fp-main">
             <nav class="fp-places" aria-label=${t("Places")}>
-                ${places.map((each) => place(each.path, each.name, each.icon))}
+                ${places.map((each) => place(each.path, each.name, each.icon, null, each.shared === true))}
                 ${machines.length > 0 && html`<div class="fp-places-title">${t("Machines")}</div>`}
                 ${machines.map((machine) =>
                     html`<button
@@ -672,6 +734,12 @@ export function CwdSheet({ mode, start, title }) {
                     />`
                 }
                 ${failed && html`<p class="fp-note">${failed}</p>`}
+                ${
+                    // Android's page has the phone's files allowed once the person answers it there: this folder opens
+                    // by itself when they come back (`MainActivity.onResume`).
+                    askingShared &&
+                    html`<p class="fp-note">${t("Allow pi-phone your files on Android's page, then come back: this folder opens by itself.")}</p>`
+                }
                 ${!listing && !failed && html`<p class="fp-note">${t("Opening…")}</p>`}
                 ${dirs.map(
                     (dir) => html`<button

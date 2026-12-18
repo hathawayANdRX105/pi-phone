@@ -4315,5 +4315,8 @@
     "on, as in Settings › Secrets": "bật, theo Cài đặt › Bí mật",
     "off, as in Settings › Secrets": "tắt, theo Cài đặt › Bí mật",
     "on in this session": "bật trong phiên này",
-    "off in this session": "tắt trong phiên này"
+    "off in this session": "tắt trong phiên này",
+    "All files access": "Truy cập mọi tệp",
+    "Your files on this phone: downloads, pictures, other folders. Android asks for all-files access the first time.": "Tệp của bạn trên điện thoại này: mục tải xuống, ảnh và các thư mục khác. Android sẽ hỏi quyền truy cập mọi tệp trong lần đầu.",
+    "Allow pi-phone your files on Android's page, then come back: this folder opens by itself.": "Hãy cho pi-phone truy cập tệp của bạn trên trang của Android, rồi quay lại: thư mục này sẽ tự mở."
 }

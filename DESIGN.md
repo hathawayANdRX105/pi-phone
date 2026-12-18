@@ -262,6 +262,16 @@ utterance per start; the stand-in starts the next one itself while dictating con
 after a quiet one. RECORD_AUDIO is asked the first time the mic is tapped. The language is the device's, or the one picked
 in Settings › Dictation (`web/sheets/dictation.js`, kept in localStorage per device). Guests in a browser use its own.
 
+**The phone's own files** (PP-662): `/storage/emulated/0`, where people keep Download, Documents, pictures and a shared
+folder another app made. The Android shell declares `MANAGE_EXTERNAL_STORAGE` (`AndroidManifest.xml`), which Android 11+
+grants only from its All files access page: the folder picker's **Phone** place (`web/sheets/folder.js`, `SHARED`) reads
+`allFilesGranted()` and, when it is false, opens that page with `askAllFiles(true)`; back from it, `MainActivity.onResume`
+calls `window.__piPhoneAllFiles('/storage/emulated/0')` and the picker opens there. An answer that allowed nothing passes
+`""` and the note goes. Android 9 and earlier takes READ/WRITE_EXTERNAL_STORAGE instead (`ALL_FILES_BEFORE_11`). Pi's
+file tools need no change: `pi-durable`'s `resolvePath` has no cwd boundary, so `read`, `write`, `edit` and `bash` reach
+any path the process may open. `show_screen android-all-files` (`extensions/onboarding.ts`, `web/guide.js`) puts the same
+page behind a card.
+
 pi-phone is also the phone's **digital assistant** (PP-146, from @yichan002's #3): a `VoiceInteractionService`
 (`PiAssistant.java`, `res/xml/assistant.xml`) whose session (`PiAssistantSession.java`) is a see-through window over
 the app in front, holding a WebView on `/?assist=1` (`web/assist.js`): the web app draws the backdrop and the sheet,
