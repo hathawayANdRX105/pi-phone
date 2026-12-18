@@ -1171,7 +1171,7 @@ public final class MainActivity extends Activity {
         // A page that never answers (its renderer is gone, or busy) leaves the window where it is: a back that did
         // nothing is better than one that closes the app on a page that is still there. `moveTaskToBack` only for a
         // page that said so.
-        web.evaluateJavascript("window.__piPhoneBack ? window.__piPhoneBack() : 'none'", (answer) => {
+        web.evaluateJavascript("window.__piPhoneBack ? window.__piPhoneBack() : 'none'", answer -> {
             if (answer != null && answer.contains("none")) {
                 moveTaskToBack(true);
             }
