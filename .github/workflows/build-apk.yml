@@ -189,6 +189,15 @@ jobs:
           path: release/
           if-no-files-found: error
           retention-days: 14
+      # The APK alone, to download without the rootfs and runtime beside it: they are inside it already, and a copy of
+      # each here makes the artifact twice their size (the rootfs and runtime are for the release's updater, not for a
+      # person installing the app).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-phone-apk
+          path: release/pi-phone.apk
+          if-no-files-found: error
+          retention-days: 14
 
   # Phones update from the latest release (android/.../Updater.java): only a build whose tests passed becomes one.
   release:
