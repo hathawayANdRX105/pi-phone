@@ -177,6 +177,8 @@ jobs:
           # Above the released builds (their versionCode is the run number): a build here can be installed where
           # an older one is, though its temporary signature still does not update the app in place.
           PI_PHONE_VERSION_CODE: 9999
+          # Not the released 0.1.0: an installer that compares names sees another version.
+          PI_PHONE_VERSION_NAME: 0.1.0-fork-9999
         run: bash ./gradlew --no-daemon testDebugUnitTest assembleDebug
       - name: Release files
         run: |

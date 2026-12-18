@@ -17,7 +17,7 @@ android {
         // Android 10+ forbids exec() of app-private files for targetSdk >= 29. Sideload only.
         targetSdk 28
         versionCode Integer.parseInt(System.getenv('PI_PHONE_VERSION_CODE') ?: '1')
-        versionName '0.1.0'
+        versionName System.getenv('PI_PHONE_VERSION_NAME') ?: '0.1.0'
     }
 
     signingConfigs {
