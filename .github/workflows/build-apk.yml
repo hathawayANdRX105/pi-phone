@@ -174,8 +174,9 @@ jobs:
         env:
           PI_PHONE_KEYSTORE: ${{ runner.temp }}/pi-phone.jks
           PI_PHONE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'pi-phone' }}
-          # Above the released builds (the run number alone is not, in a fork): a build here is numbered past them.
-          PI_PHONE_VERSION_CODE: ${{ github.run_number + 1000 }}
+          # Above the released builds (their versionCode is the run number): a build here can be installed where
+          # an older one is, though its temporary signature still does not update the app in place.
+          PI_PHONE_VERSION_CODE: 9999
         run: bash ./gradlew --no-daemon testDebugUnitTest assembleDebug
       - name: Release files
         run: |
