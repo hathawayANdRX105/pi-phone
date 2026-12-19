@@ -34,6 +34,14 @@ const route: FauxResponseStep = (request) => {
         return fauxAssistantMessage([fauxToolCall("interview", { questions: file, timeout: 1 })], { stopReason: "toolUse" });
     }
 
+    if (role === "user" && text.endsWith("ask me as an object")) {
+        return fauxAssistantMessage([fauxToolCall("interview", { questions: QUESTIONS })], { stopReason: "toolUse" });
+    }
+
+    if (role === "user" && text.endsWith("ask me as a list")) {
+        return fauxAssistantMessage([fauxToolCall("interview", { questions: QUESTIONS.questions })], { stopReason: "toolUse" });
+    }
+
     // The helpers on the session's model (interview-helpers.ts).
     if (role === "user" && text.startsWith("Someone is answering a form. Suggest")) {
         return fauxAssistantMessage([fauxText('Here: ["Solid", "react", "Angular", "Solid"]')]);
@@ -151,6 +159,29 @@ test("Pi asks; the person answers in the form, saved as they go, and submits: Pi
     assert.match(answer, /Anything else\?: Ship by Friday/);
     assert.equal((await app.interview(id, callId, owner(app))).status, "completed");
     await assert.rejects(app.answerInterview(id, callId, owner(app), { action: "submit" }), /has ended/);
+});
+
+test("the questions may be the object itself or a bare list, with no JSON file written", async () => {
+    const id = await newSession(app);
+    const asObject = await ask(id, "ask me as an object");
+
+    await until(() => waiting(id) !== undefined, "the interview from the object");
+    const objectRequest = waiting(id)!;
+
+    assert.equal(objectRequest.form?.type === "interview" && objectRequest.form.title, "Project setup");
+    assert.equal(objectRequest.form?.type === "interview" && objectRequest.form.count, 4);
+    assert.ok(await app.answerApproval(objectRequest.id, false, owner(app)));
+    assert.match(await asObject.done(), /User cancelled the interview with partial responses[^]*Which framework\?: React/);
+
+    const asList = await ask(id, "ask me as a list");
+
+    await until(() => waiting(id) !== undefined, "the interview from a list");
+    const listRequest = waiting(id)!;
+
+    assert.equal(listRequest.form?.type === "interview" && listRequest.form.title, "Questions");
+    assert.equal(listRequest.form?.type === "interview" && listRequest.form.count, 4);
+    assert.ok(await app.answerApproval(listRequest.id, false, owner(app)));
+    await asList.done();
 });
 
 test("skipping from the card, or a timeout, still gives Pi what was answered; bad questions say why", async () => {

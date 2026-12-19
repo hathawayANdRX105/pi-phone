@@ -1416,8 +1416,9 @@ so Pi changes them through the settings tools; "the last session" is the one the
 - **Interview** (`src/server/interviews.ts`, `extensions/interview.ts`, `web/sheets/interview.js`): pi-interview's
   `interview` tool, native. It keeps pi-interview's question format (`single, multi, text, image, info`,
   `recommended`, `conviction`, `weight`, `context`, `content`, `media`, rich options), its checks and normalisations,
-  and its words back to Pi (MIT, ported to `interviews.ts`). Questions come inline or as a path, read through the
-  session's env. The call is replay-safe. It stores `{ questions, draft, status }` in `InterviewsDoc` by call id, with
+  and its words back to Pi (MIT, ported to `interviews.ts`). Questions come as the object itself (preferred: no file
+  written), a bare list of questions, JSON text, or a path to a JSON file, read through the session's env. The call is
+  replay-safe. It stores `{ questions, draft, status }` in `InterviewsDoc` by call id, with
   recommendations pre-selected (except `conviction: "slight"`), then waits on `Approvals` with
   `form: { type: "interview", callId, title, count }`. The card (`InterviewCard`) has Answer, which opens the sheet,
   and Skip, which is a deny. The phone notification says "Pi has N questions: title". The sheet saves the draft 600 ms

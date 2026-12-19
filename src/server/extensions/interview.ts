@@ -10,7 +10,7 @@
  * a message starting "Interview <id> finished." (`deliver.ts`), which starts Pi's next turn when it is idle.
  */
 import type { Context } from "@earendil-works/chord/context";
-import { bool, num, obj, opt, str } from "@earendil-works/pi-schema";
+import { arr, bool, map, num, obj, opt, str, union, unknown } from "@earendil-works/pi-schema";
 import { type ConversationId, defineExtension, defineTask, defineTool, section, type TaskId } from "@earendil-works/pi-durable";
 import { sendFollowUp } from "../deliver.ts";
 import type { PocketHost } from "../host.ts";
@@ -25,7 +25,7 @@ const reply = (text: string, details?: Record<string, string>, isError = false) 
 const DESCRIPTION =
     "Present a form of questions to the person, in the app: they answer when they can, and the call waits for them. " +
     "Use it to choose between approaches, gather requirements before building, settle a decision with parts, or pick next steps when your work is done: better than chat for structured input. " +
-    "Pass questions as inline JSON (preferred) or a path to a JSON file. " +
+    "Pass the questions as the object itself (preferred: { \"title\": ..., \"questions\": [...] }, no file needed), as JSON text, or as a path to a JSON file. " +
     'Format: { "title": "...", "description": "...", "questions": [{ "id": "q1", "type": "single|multi|text|image|info", "question": "...", "options": ["A", "B"], "context": "...", "content": { "source": "...", "lang": "ts" }, "media": { "type": "image|mermaid|table|html", ... } }] }. ' +
     "Options are strings or { label, content? }. single and multi questions also offer Other, with a text field. " +
     "Set recommended (with context explaining why): those options show a Recommended badge and are pre-selected. " +
@@ -187,7 +187,10 @@ export default function createInterview(host: PocketHost) {
         name: "interview",
         description: DESCRIPTION,
         parameters: obj({
-            questions: str({ description: "Inline JSON with the questions, or a path to a JSON file" }),
+            questions: union([map(unknown()), arr(unknown()), str()], {
+                description:
+                    "The questions: the object itself (preferred) — { title, description, questions: [...] } — or a bare list of questions, or its JSON as text, or a path to a JSON file",
+            }),
             timeout: opt(num({ description: "Seconds before the form ends without the person; default: no limit" })),
             async: opt(bool({ description: "Return at once; the answers come later as a message starting \"Interview <id> finished.\"" })),
         }, { open: true }),
@@ -195,22 +198,36 @@ export default function createInterview(host: PocketHost) {
         replay: "safe",
         execute: async (args, api, context) => {
             const cwd = (await api.agent(context)).cwd ?? "";
-            let source = args.questions.trim();
+            const given = args.questions;
+            let source: unknown;
 
-            if (!source.startsWith("{") && !source.startsWith("`")) {
-                const read = await host.envOf(cwd).readTextFile(source, context);
+            if (typeof given === "string") {
+                let text = given.trim();
 
-                if (!read.ok) {
-                    return reply(`Could not read the questions file ${source}: ${read.error.message}`, undefined, true);
+                if (!text.startsWith("{") && !text.startsWith("[")) {
+                    const read = await host.envOf(cwd).readTextFile(text, context);
+
+                    if (!read.ok) {
+                        return reply(`Could not read the questions file ${text}: ${read.error.message}`, undefined, true);
+                    }
+
+                    text = read.value;
                 }
 
-                source = read.value;
+                try {
+                    source = parseQuestions(text);
+                } catch (error) {
+                    return reply(error instanceof Error ? error.message : String(error), undefined, true);
+                }
+            } else {
+                // The object itself (or a bare list of questions): no file written, nothing left on disk.
+                source = given;
             }
 
             let questions: QuestionsFile;
 
             try {
-                questions = validateQuestions(parseQuestions(source));
+                questions = validateQuestions(Array.isArray(source) ? { questions: source } : source);
             } catch (error) {
                 return reply(error instanceof Error ? error.message : String(error), undefined, true);
             }
