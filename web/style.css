@@ -6803,9 +6803,6 @@ pre.diff .del {
     padding-right: 52px;
 }
 
-.session-row.with-fold .session-actions {
-    right: 50px;
-}
 
 /* One line: the folder's color, the title, and what goes on there on the right. */
 .session {
@@ -7140,103 +7137,7 @@ pre.diff .del {
     display: none;
 }
 
-/* Archive, pin, and mark unread: on the row's right, shown on hover or while the row has focus. */
-.session-actions {
-    position: absolute;
-    top: 50%;
-    right: 6px;
-    margin-top: -12px;
-    display: flex;
-    gap: 4px;
-}
 
-.session-act {
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-    background: var(--card-2);
-    border: 1px solid var(--hair);
-    border-radius: var(--r-seg);
-    opacity: 0;
-    transform: translateX(4px);
-    transition:
-        opacity var(--t-hover) var(--ease-out),
-        transform var(--t-in) var(--ease-out),
-        color var(--t-hover) var(--ease-out),
-        border-color var(--t-hover) var(--ease-out);
-}
-
-@media (hover: hover) {
-    .session-act:hover {
-        color: var(--accent);
-        border-color: var(--accent-line);
-    }
-}
-
-.session-act + .session-act {
-    transition-delay: 25ms;
-}
-
-.session-pin.on {
-    color: var(--brand);
-}
-
-.session-unread.on {
-    color: var(--accent);
-}
-
-/* Touch screens archive, pin, and mark-unread from a long press on the row instead: an unseen button would take taps meant for it. */
-@media (hover: none) {
-    .session-actions {
-        display: none;
-    }
-}
-
-/* The buttons take the right side's place, widened so a long title ends before them (one to three 26px buttons). */
-@media (hover: hover) {
-    .session-row:hover .session-act,
-    .session-act:focus-visible {
-        opacity: 1;
-        transform: none;
-    }
-    .session-row:not(.no-acts):hover .session-side {
-        opacity: 0;
-        min-width: 56px;
-    }
-    .session-row.one-act:hover .session-side {
-        min-width: 24px;
-    }
-    /* Three live buttons: archive, pin, and mark-unread. */
-    .session-row.three-acts:hover .session-side {
-        min-width: 88px;
-    }
-    /* Keyboard focus in the row shows them too, not the focus a click leaves on the open session's row. Kept apart
-       from the rules above: a browser without :has() drops only these. */
-    .session-row:has(:focus-visible) .session-act {
-        opacity: 1;
-        transform: none;
-    }
-    .session-row:not(.no-acts):has(:focus-visible) .session-side {
-        opacity: 0;
-        min-width: 56px;
-    }
-    .session-row.one-act:has(:focus-visible) .session-side {
-        min-width: 24px;
-    }
-    .session-row.three-acts:has(:focus-visible) .session-side {
-        min-width: 88px;
-    }
-    /* While Ctrl/⌘ drags a selection, rows do not show their buttons. */
-    :root.selecting .session-row .session-act {
-        opacity: 0;
-    }
-    :root.selecting .session-row .session-side {
-        opacity: 1;
-        min-width: 0;
-    }
-}
 
 /* On its way into or out of the archive: dimmed until the server's list moves it. */
 .session-row.moving {
@@ -21041,39 +20942,6 @@ pre.gallery-code {
     font-weight: 400;
 }
 
-/* Hover actions sit on the first line only, small, so the middle of a row always opens it; four with Settle. */
-.session-actions {
-    top: calc(2px + 3px * var(--space-y));
-    margin-top: 0;
-    gap: 4px;
-}
-
-.session-actions .session-act {
-    width: 24px;
-    height: 16px;
-}
-
-@media (hover: hover) {
-    .session-row:not(.no-acts):hover .session-side,
-    .session-row:not(.no-acts):has(:focus-visible) .session-side {
-        min-width: 48px;
-    }
-
-    .session-row.one-act:hover .session-side,
-    .session-row.one-act:has(:focus-visible) .session-side {
-        min-width: 24px;
-    }
-
-    .session-row.three-acts:hover .session-side,
-    .session-row.three-acts:has(:focus-visible) .session-side {
-        min-width: 72px;
-    }
-
-    .session-row.four-acts:hover .session-side,
-    .session-row.four-acts:has(:focus-visible) .session-side {
-        min-width: 96px;
-    }
-}
 
 /* As the design: titles in medium weight (bolder while unread); Pinned and Active are plain labels, only Settled shows
  * its count and folds. */
@@ -21499,24 +21367,6 @@ button.rail-needs:focus-visible {
     color: var(--err);
 }
 
-/* Five hover actions with Move to group. */
-@media (hover: hover) {
-    .session-row.five-acts:hover .session-side,
-    .session-row.five-acts:has(:focus-visible) .session-side {
-        min-width: 122px;
-    }
-
-    /* With extensions' row buttons (`pocket.sessionMenu` with `row`, PP-579): two more at most. */
-    .session-row.six-acts:hover .session-side,
-    .session-row.six-acts:has(:focus-visible) .session-side {
-        min-width: 150px;
-    }
-
-    .session-row.seven-acts:hover .session-side,
-    .session-row.seven-acts:has(:focus-visible) .session-side {
-        min-width: 178px;
-    }
-}
 
 /* The scope menu as the design has it: a project's key in a chip. */
 .scope-key {

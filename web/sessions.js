@@ -4,7 +4,7 @@ import { t, tn, updatedWhen } from "./i18n.js";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Avatar, folderColor, initials } from "./avatar.js";
 import { goHome, useBack } from "./back.js";
-import { ExtensionRailButtons, extensionRowActions } from "./extension-ui.js";
+import { ExtensionRailButtons } from "./extension-ui.js";
 import { KeptPageRailButtons } from "./pages.js";
 import { LibraryRailButton } from "./library.js";
 import { GATEWAY_PAGE, openGatewayPage } from "./gateway-panel.js";
@@ -43,7 +43,6 @@ import {
     html,
     Icon,
     memo,
-    NO_HOVER,
     railState,
     scrimPress,
     shortPath,
@@ -841,12 +840,9 @@ function SessionRow({
     meId,
     collabs,
     steers,
-    grouping,
-    hovers,
     need = null,
     me,
     rule,
-    extActs = NO_ACTS,
 }) {
     // Where it rises in, in turn, when it is new to this page; null when it shows as it was. Only the first rows rise in:
     // hundreds of animations restyled every row at each frame (from pi-pocket 0.28, d932290f).
@@ -874,12 +870,6 @@ function SessionRow({
     const person = collabs ? (session.people ?? []).find((each) => each.id !== meId) : undefined;
     // `unseen`: finished since this browser last looked; its result is unread, so its title reads bold.
     const mark = stateMark(session, live > 0, marked, unseen, linkedWork);
-    // Archive (and Settle, and Move to group) for people who steer, pin, and mark-unread show on hover; an archived
-    // session only comes back. None where nothing hovers (`hovers`): a long press opens them there.
-    const movable = grouping && !session.archived;
-    // Extensions' buttons after the app's own (`pocket.sessionMenu` with `row`, PP-579): not where Review or Dismiss is.
-    const ext = hovers && need === null ? extActs : NO_ACTS;
-    const acts = hovers ? (steers ? (session.archived ? 1 : 2) : 0) + (session.archived ? 0 : 2) + (movable ? 1 : 0) + ext.length : 0;
     // A task session (a project's): its task's ref leads its third line; its title says the rest.
     const task = session.group?.role === "task" ? /^([A-Z][A-Z0-9]{1,5}-\d+) · (.*)$/.exec(title) : null;
     const shownTitle = task ? task[2] : title;
@@ -891,7 +881,7 @@ function SessionRow({
     const branch = session.worktree?.branch ?? session.branch ?? (task ? `task/${task[1]}` : null);
 
     return html`<div
-        class=${`session-row ${branch || task || settled ? "three-lines" : ""} ${kids > 0 ? "with-fold" : ""} ${need === null ? "" : "needs-you"} ${arrival === null ? "" : "arriving"} ${open ? "active" : ""} ${selected ? "selected" : ""} ${pressing ? "pressing" : ""} ${moving ? "moving" : ""} ${marked ? "marked-unread" : ""} ${unseen ? "unseen" : ""} ${team ? "team" : ""} ${settled ? "settled" : ""} ${["no-acts", "one-act", "", "three-acts", "four-acts", "five-acts", "six-acts", "seven-acts"][acts]}`}
+        class=${`session-row ${branch || task || settled ? "three-lines" : ""} ${kids > 0 ? "with-fold" : ""} ${need === null ? "" : "needs-you"} ${arrival === null ? "" : "arriving"} ${open ? "active" : ""} ${selected ? "selected" : ""} ${pressing ? "pressing" : ""} ${moving ? "moving" : ""} ${marked ? "marked-unread" : ""} ${unseen ? "unseen" : ""} ${team ? "team" : ""} ${settled ? "settled" : ""}`}
         data-part="session-row"
         data-state=${ROW_STATES[mark.shape.split(" ")[0]]}
         data-id=${session.id}
@@ -1001,85 +991,8 @@ function SessionRow({
             </button>`
         }
         ${need !== null && html`<${NeedArea} session=${session} need=${need} steers=${steers} me=${me} rule=${rule} />`}
-        ${
-            hovers &&
-            html`<span class="session-actions">
-            ${
-                movable &&
-                html`<button
-                    class="session-act"
-                    title=${t("Move to a folder group")}
-                    aria-label=${t("Move to group")}
-                    onClick=${() => openSheet({ type: "session-move", ids: [session.id] })}
-                >
-                    <${Icon} name="folder" size=${16} />
-                </button>`
-            }
-            ${
-                steers &&
-                !session.archived &&
-                html`<button
-                    class="session-act"
-                    title=${settled ? t("Un-settle: back in the active list") : t("Settle: out of the active list")}
-                    aria-label=${settled ? t("Un-settle") : t("Settle")}
-                    onClick=${() => setSettled(session.id, !settled)}
-                >
-                    <${Icon} name=${settled ? "undo" : "check"} size=${16} />
-                </button>`
-            }
-            ${
-                steers &&
-                html`<button
-                    class="session-act"
-                    title=${session.archived ? t("Unarchive") : t("Archive")}
-                    aria-label=${session.archived ? t("Unarchive") : t("Archive")}
-                    onClick=${() => setArchived([session.id], !session.archived)}
-                >
-                    <${Icon} name=${session.archived ? "unarchive" : "archive"} size=${16} />
-                </button>`
-            }
-            ${
-                !session.archived &&
-                html`<button
-                    class=${`session-act session-pin ${pinned ? "on" : ""}`}
-                    title=${pinned ? t("Unpin") : t("Pin to the top")}
-                    aria-label=${pinned ? t("Unpin") : t("Pin")}
-                    onClick=${() => togglePin(session.id)}
-                >
-                    <${Icon} name="pin" size=${16} />
-                </button>`
-            }
-            ${
-                !session.archived &&
-                html`<button
-                    class=${`session-act session-unread ${marked ? "on" : ""}`}
-                    title=${marked ? t("Mark read") : t("Mark unread")}
-                    aria-label=${marked ? t("Mark read") : t("Mark unread")}
-                    onClick=${() => setUnread(session.id, !marked)}
-                >
-                    <${Icon} name=${marked ? "check" : "unread"} size=${16} />
-                </button>`
-            }
-            ${ext.map(
-                (action) => html`<button
-                    key=${action.key}
-                    type="button"
-                    class="session-act session-ext-act"
-                    data-part="session-ext-action"
-                    title=${action.label}
-                    aria-label=${action.label}
-                    onClick=${() => action.run(session.id)}
-                >
-                    <${Icon} path=${action.iconPath} size=${16} />
-                </button>`,
-            )}
-        </span>`
-        }
     </div>`;
 }
-
-/** No extension buttons on a row: the same array each time, so a memoized row does not draw again for it. */
-const NO_ACTS = Object.freeze([]);
 
 /**
  * A row draws again when what it shows changes. Its place (`index`) counts only as it mounts, for its rise-in.
@@ -2281,16 +2194,6 @@ function AllSessions({ compact = false }) {
     const { conversationId, me, moving } = store.state;
     const collabs = collab();
     const steers = canSteer();
-    // Row buttons that only a hovering pointer shows (`NO_HOVER`): touch screens draw none, a long press opens them.
-    const hovers = !NO_HOVER.matches;
-    // Extensions' row buttons (PP-579), made again only when what extensions add changes; none, the same empty list.
-    const extensionsRev = store.state.extensionsRev;
-    const extActs = useMemo(() => {
-        const made = extensionRowActions();
-
-        return made.length === 0 ? NO_ACTS : made;
-    }, [extensionsRev]);
-
     const rowOf = ({ session, branches, descendants }, index, group, folder) => {
         const open = session.id === conversationId && !session.archived;
         // Linked sessions fold under the one that started them; a search shows them all, with nothing to fold.
@@ -2329,9 +2232,6 @@ function AllSessions({ compact = false }) {
             meId=${me?.id}
             collabs=${collabs}
             steers=${steers}
-            grouping=${mayGroup}
-            hovers=${hovers}
-            extActs=${extActs}
             need=${group.slot === "needs" ? needOf(session) : null}
             me=${group.slot === "needs" ? me : undefined}
             rule=${group.slot === "needs" ? server?.approvalRule : undefined}
