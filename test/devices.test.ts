@@ -133,6 +133,15 @@ test("the phone's app stays one device, however often it signs in", async () => 
     assert.equal(apps[0]!.name, "pi-phone app");
 });
 
+test("the phone's app on this phone needs no cookie: a WebView's user agent from 127.0.0.1 is the owner", async () => {
+    const asApp = await fetch(`${base}/api/me`, { headers: { "user-agent": APP } });
+
+    assert.equal(asApp.status, 200);
+    assert.equal(((await asApp.json()) as { user: { role: string } }).user.role, "owner");
+    // A browser on the same machine, with no sign-in, still is not.
+    assert.equal((await fetch(`${base}/api/me`, { headers: { "user-agent": CHROME } })).status, 401);
+});
+
 test("an owner invite signs a device in as the owner with a token of its own", async () => {
     const auth = new Auth(app.config);
     const { code } = auth.createInvite(owner(app), { role: "owner" });
