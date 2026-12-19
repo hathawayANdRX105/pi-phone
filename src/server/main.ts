@@ -332,7 +332,7 @@ const token = encodeURIComponent(opened.config.ownerToken);
     console.log(`  sessions: new sessions start in ${options.cwd}`);
     // Under the app (PiService), never the token: its log is a file Pi's tools can read, and the app signs itself in.
     if (process.env.PI_POCKET_SUPERVISED === "1") {
-        console.log("  Other devices: Settings › People › “Sign in as me”.\n");
+        console.log("");
     } else {
         console.log(
             "  Open one of these once per browser to sign in as the owner (keep them private):",
@@ -342,7 +342,6 @@ const token = encodeURIComponent(opened.config.ownerToken);
             console.log(`    http://${host}:${options.port}/login?token=${token}`);
         }
 
-        console.log("  Other devices: open the app's menu and use “Sign in another device”.\n");
     }
 }
 

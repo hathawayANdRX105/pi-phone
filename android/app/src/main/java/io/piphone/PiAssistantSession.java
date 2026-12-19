@@ -233,7 +233,7 @@ final class PiAssistantSession extends VoiceInteractionSession {
             if ((state == PiService.State.STARTING || state == PiService.State.RUNNING) && MainActivity.answers()) {
                 PiService.markRunning();
                 try {
-                    String url = BASE + "/login?token=" + Uri.encode(PiService.ownerToken(getContext())) + "&next=" + Uri.encode("/?assist=1");
+                    String url = BASE + "/?assist=1";
                     main.post(() -> web.loadUrl(url));
                 } catch (Exception e) {
                     main.post(this::failed);
@@ -363,17 +363,6 @@ final class PiAssistantSession extends VoiceInteractionSession {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 hide();
             });
-        }
-
-        /** Sign in again (`web/signin.js`), as the app's window does. */
-        @JavascriptInterface
-        public void signIn() {
-            try {
-                String url = BASE + "/login?token=" + Uri.encode(PiService.ownerToken(getContext())) + "&next=" + Uri.encode("/?assist=1");
-                main.post(() -> web.loadUrl(url));
-            } catch (Exception e) {
-                main.post(PiAssistantSession.this::failed);
-            }
         }
     }
 }

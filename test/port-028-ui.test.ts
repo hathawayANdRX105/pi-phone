@@ -71,23 +71,6 @@ after(() =>
     ),
 );
 
-test("Back after a sign-out loads the page again, signed out, not the conversation kept from before (PP-489)", real, async () => {
-    await signedIn(`/s/${session}`);
-    await see(`return JSON.stringify((await import("/store.js")).store.state.conversationId === ${session})`, "the session open");
-    // What only the page kept for Back still has: a page loaded again has none.
-    await page.evaluate(`window.keptForBack = true; return "null";`);
-    await page.evaluate(`(await import("/store.js")).signOut(); return "null";`);
-    await see(
-        `return JSON.stringify(location.pathname === "/" && (await import("/store.js")).store.state.me === null)`,
-        "signed out, on the sign-in page",
-    );
-    await page.go(-1);
-    await see(
-        `return JSON.stringify(location.pathname === "/s/${session}" && window.keptForBack !== true && (await import("/store.js")).store.state.me === null && document.querySelector(".signin") !== null)`,
-        "the session's address loaded again, signed out, with the sign-in page",
-    );
-});
-
 /** Where a handle is, to press it: its middle, once it stands still and nothing covers it there. */
 async function handleAt(selector: string): Promise<{ x: number; y: number }> {
     const read = () =>
@@ -314,20 +297,10 @@ test("an ask card keeps its unsent answers through a switch, a reload and the sa
     assert.match((await saved()) ?? "", /old/, "an hour unseen stays");
     await page.evaluate(`localStorage.removeItem("pocket.ask.${person}.${id}"); return "null";`);
 
-    // Sign-out: the person's answers go from this browser.
-    ask("call-4");
-    await cardIs(true);
-    await still();
-    await page.type({ selector: "form.approval.ask input[name=user]" }, "dee");
-    assert.notEqual(await saved(), null);
-    const key = `pocket.ask.${String(app.config.users.find((user) => user.role === "owner")!.id)}.${String(id)}`;
-
-    await page.evaluate(`${store}.signOut(); return "null";`);
-    await see(`return JSON.stringify(localStorage.getItem(${JSON.stringify(key)}) === null && (await import("/store.js")).store.state.me === null)`, "signed out, the answers gone");
     app.approvals.answer(`ask-${id}`, { allow: false, by: "test" });
 });
 
-test("each session shows again the panel it showed, after a reload and in a new tab too, until sign-out (PP-493)", real, async () => {
+test("each session shows again the panel it showed, after a reload and in a new tab too (PP-493)", real, async () => {
     const a = await newSession(app);
     const b = await newSession(app);
     const c = await newSession(app);
@@ -375,15 +348,4 @@ test("each session shows again the panel it showed, after a reload and in a new 
     await go(a);
     await go(c);
     assert.deepEqual((await panels()).ext, null, "no panel of a module turned off");
-
-    // Sign-out: this person's layouts go, the tab's and the device's.
-    const person = String(app.config.users.find((user) => user.role === "owner")!.id);
-
-    await go(b);
-    assert.notEqual(await inPage<string | null>(`return JSON.stringify(localStorage.getItem("pocket.layouts.${person}"))`), null);
-    await page.evaluate(`${store}.signOut(); return "null";`);
-    await see(
-        `return JSON.stringify(${store}.store.state.me === null && sessionStorage.getItem("pocket.layouts") === null && localStorage.getItem("pocket.layouts.${person}") === null)`,
-        "signed out, the layouts gone",
-    );
 });

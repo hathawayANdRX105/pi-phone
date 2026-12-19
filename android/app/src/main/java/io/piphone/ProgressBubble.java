@@ -352,7 +352,7 @@ final class ProgressBubble {
         windows.addView(board, params);
         new Thread(() -> {
             try {
-                String url = BASE + "/login?token=" + Uri.encode(token.get()) + "&next=" + Uri.encode(call ? "/?board=1&call=1" : "/?board=1");
+                String url = BASE + (call ? "/?board=1&call=1" : "/?board=1");
                 main.post(() -> {
                     if (board != null) board.loadUrl(url);
                 });

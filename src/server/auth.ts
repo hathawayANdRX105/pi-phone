@@ -97,9 +97,29 @@ export class Auth {
     }
 
     /**
+     * The phone's own app: a WebView request from this phone, with no sign-in of its own, is the owner. The app is the
+     * only thing that reaches the server that way (a browser, another device or a tunnel has a user agent, an address or
+     * a forwarded header that is not this), so there is no login to fail or expire on the phone.
+     */
+    #phoneApp(request: IncomingMessage): { user: User } | undefined {
+        if (request.headers["x-forwarded-for"] !== undefined || request.headers["x-forwarded-host"] !== undefined) {
+            return undefined;
+        }
+
+        if (!isApp(String(request.headers["user-agent"] ?? ""), addressOf(request))) {
+            return undefined;
+        }
+
+        const owner = this.#config.users.find((each) => each.role === "owner");
+
+        return owner === undefined ? undefined : { user: owner };
+    }
+
+    /**
      * Who a request is from, and how. A device's cookie (`StoredDevice`), whose last seen time and address are kept; an
      * old-style cookie that holds the person's own token (`legacy`), from before devices, upgraded on the next `/api/me`;
      * or `Authorization: Bearer` with a person's token (the phone's service, the screenshot renderer) or a device's.
+     * The phone's own app with neither is the owner (`#phoneApp`).
      */
     session(request: IncomingMessage): { user: User; device?: StoredDevice; legacy?: true } | undefined {
         const cookie = parseCookies(request.headers.cookie)[COOKIE];
@@ -107,7 +127,7 @@ export class Auth {
         const token = cookie !== undefined && cookie !== "" ? cookie : bearer.startsWith("Bearer ") ? bearer.slice(7).trim() : "";
 
         if (token === "") {
-            return undefined;
+            return this.#phoneApp(request);
         }
 
         const device = this.#config.deviceByToken(token);

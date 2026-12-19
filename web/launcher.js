@@ -22,7 +22,6 @@ import {
     notify,
     openSheet,
     scoped,
-    signOut,
     store,
     workspaceOrder,
     roleAllows,
@@ -324,12 +323,6 @@ function actionItems() {
                   run: () => openSheet({ type: "terminal", place: `machine:${machine.id}:${machine.home}` }),
               }))
             : []),
-        me?.role === "owner" && {
-            label: t("Access"),
-            detail: t("let people on your Tailscale network reach this phone"),
-            icon: "users",
-            run: () => openSheet({ type: "access" }),
-        },
         me?.role === "owner" &&
             roleAllows("web.search") &&
             webAvailable() && {
@@ -369,17 +362,6 @@ function actionItems() {
         },
         roleAllows("extensions.manage") && { label: t("Extensions"), icon: "shield", run: () => openSheet({ type: "extensions" }) },
         { label: t("Spend"), icon: "pulse", run: () => openSheet({ type: "spend" }) },
-        collab()
-            ? {
-                  label: t("People and invites"),
-                  icon: "users",
-                  run: () => openSheet({ type: "people" }),
-              }
-            : {
-                  label: t("Sign in another device"),
-                  icon: "users",
-                  run: () => openSheet({ type: "invite" }),
-              },
         {
             label: t("Keyboard shortcuts"),
             icon: "keyboard",
@@ -392,7 +374,6 @@ function actionItems() {
             icon: "users",
             run: () => openSheet({ type: "name" }),
         },
-        { label: t("Sign out"), detail: t("this browser"), icon: "logout", run: signOut },
         // What extensions' browser modules added (`extension-ui.js`).
         ...extensionLauncherItems(),
         // Last: a list that is cut keeps the actions above, however many favorites there are (up to 100).

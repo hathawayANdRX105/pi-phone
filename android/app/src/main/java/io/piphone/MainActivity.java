@@ -131,17 +131,6 @@ public final class MainActivity extends Activity {
 
     /** What the web app may ask of the shell. */
     private final class Bridge {
-        /** Sign in again with the owner token as config.json has it now: after the owner signed out every device. */
-        @JavascriptInterface
-        public void signIn() {
-            try {
-                String url = BASE + "/login?token=" + Uri.encode(PiService.ownerToken(MainActivity.this));
-                runOnUiThread(() -> web.loadUrl(url));
-            } catch (Exception e) {
-                runOnUiThread(() -> failure(getString(R.string.cannot_sign_in), e.toString(), false));
-            }
-        }
-
         /** The failure screen's Copy log (`assets/status.html`). */
         @JavascriptInterface
         public void copyLog() {
@@ -679,8 +668,8 @@ public final class MainActivity extends Activity {
                     // A call to start or show: its session, and the web app does the rest (`voice` in `web/app.js`).
                     String next = voice >= 0 ? "/s/" + voice + "?voice=" + pendingVoiceWhat
                             : assistant ? "/?sheet=assistant" : session >= 0 ? "/s/" + session : reopen;
-                    String url = BASE + "/login?token=" + Uri.encode(PiService.ownerToken(this))
-                            + (next == null ? "" : "&next=" + Uri.encode(next));
+                    // No sign-in step: the page is the owner on this phone (src/server/auth.ts `#phoneApp`).
+                    String url = BASE + (next == null ? "/" : next);
                     loaded = true;
                     statusShown = false;
                     runOnUiThread(() -> web.loadUrl(url));

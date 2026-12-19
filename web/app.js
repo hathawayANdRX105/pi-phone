@@ -52,7 +52,6 @@ import "./rich.js";
 import { QuoteReplyButton } from "./quote-reply.js";
 import { Sheets } from "./sheets.js";
 import { branchAvailable, headLabel } from "./sheets/branch.js";
-import { SignIn } from "./signin.js";
 import { Welcome } from "./welcome.js";
 import { GuideBar } from "./guide.js";
 import { openSubagents } from "./subagents.js";
@@ -497,8 +496,10 @@ function App() {
         <${Notices} />`;
     }
 
+    // No sign-in screen: the phone's app is the owner without one (src/server/auth.ts `#phoneApp`). A browser that
+    // reaches the server without a sign-in only gets this.
     if (state.me === null) {
-        return html`<${SignIn} /><${Notices} />`;
+        return html`<${Boot} caption=${t("not signed in")} /><${Notices} />`;
     }
 
     const inConversation = state.conversationId !== null;
@@ -940,7 +941,6 @@ if (new URLSearchParams(location.search).has("chat")) {
 // A settings sheet by link, `/?sheet=machines`: for Pi's screenshots of the app's own settings, and to share a place
 // in them. Only sheets that need nothing else to open.
 const LINKED_SHEETS = new Set([
-    "access",
     "appearance",
     // `/?sheet=audio`: Menu › Audio, its transcription and reading models (PP-557).
     "audio",
@@ -956,7 +956,6 @@ const LINKED_SHEETS = new Set([
     "github",
     "machines",
     "notifications",
-    "people",
     "phone",
     "phone-control",
     "computer-control",

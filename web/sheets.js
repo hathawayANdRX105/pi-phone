@@ -21,7 +21,6 @@ import { ImagesSheet } from "./sheets/images.js";
 import { VideosSheet } from "./sheets/videos.js";
 import { AudioSheet } from "./sheets/audio.js";
 import { HooksSheet } from "./sheets/hooks.js";
-import { AccessSheet } from "./sheets/access.js";
 import { DictationSheet } from "./sheets/dictation.js";
 import { SchedulesSheet } from "./sheets/schedules.js";
 import { TerminalSheet } from "./terminal.js";
@@ -42,7 +41,7 @@ import { MenuSheet, PlacesSheet } from "./sheets/menu.js";
 import { MessageSheet } from "./sheets/message.js";
 import { SubagentSettingsSheet } from "./sheets/subagent-settings.js";
 import { ModelPicker } from "./sheets/model.js";
-import { InviteSheet, MyPhoto, PeopleSheet } from "./sheets/people.js";
+import { MyPhoto } from "./sheets/people.js";
 import { AuthDialog, ProvidersSheet } from "./sheets/providers.js";
 import { RunningSheet } from "./sheets/running.js";
 import { SessionSheet } from "./sheets/session.js";
@@ -59,8 +58,8 @@ import { LibrarySessionSheet } from "./library.js";
 import { WorktreeSheet } from "./sheets/worktree.js";
 import { TrustSheet } from "./trust.js";
 import { addLayer, goBack, removeLayer } from "./back.js";
-import { actions, api, signOut, store } from "./store.js";
-import { Boundary, html, Icon, SheetBack, SheetInfo, usePresence } from "./ui.js";
+import { actions, api, store } from "./store.js";
+import { Boundary, html, SheetBack, SheetInfo, usePresence } from "./ui.js";
 import { t } from "./i18n.js";
 
 // ─── Back ─────────────────────────────────────────────────────────────────────────
@@ -246,9 +245,6 @@ function sheetBody(sheet) {
         case "dictation":
             body = html`<${DictationSheet} />`;
             break;
-        case "access":
-            body = html`<${AccessSheet} />`;
-            break;
         case "web-access":
             body = html`<${WebAccessSheet} />`;
             break;
@@ -334,12 +330,6 @@ function sheetBody(sheet) {
             break;
         case "image":
             body = html`<${ImageViewer} src=${sheet.src} alt=${sheet.alt} />`;
-            break;
-        case "invite":
-            body = html`<${InviteSheet} session=${sheet.session ?? null} />`;
-            break;
-        case "people":
-            body = html`<${PeopleSheet} />`;
             break;
         case "menu":
             body = html`<${MenuSheet} places=${!sheet.fromPlaces} />`;
@@ -447,9 +437,6 @@ function sheetBody(sheet) {
                 label=${t("Shown on your messages to others")}
                 initial=${me?.name ?? ""}
                 header=${html`<${MyPhoto} />`}
-                footer=${html`<button class="button ghost wide sheet-footer signout" onClick=${signOut}>
-                    <${Icon} name="logout" size=${16} /> ${t("Sign out")}
-                </button>`}
                 submit=${async (value) => {
                     await api("me", { name: value });
                     const hello = await api("me");

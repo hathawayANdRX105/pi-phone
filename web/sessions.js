@@ -7,7 +7,6 @@ import { goHome, useBack } from "./back.js";
 import { ExtensionRailButtons } from "./extension-ui.js";
 import { KeptPageRailButtons } from "./pages.js";
 import { LibraryRailButton } from "./library.js";
-import { GATEWAY_PAGE, openGatewayPage } from "./gateway-panel.js";
 import { useDragToClose } from "./gestures.js";
 import { PeekApproval, PeeksRailButton, wholeOnTile } from "./peeks.js";
 import { VoiceNewButton } from "./voice-view.js";
@@ -2777,39 +2776,6 @@ function Rail({ foldable = false, folded = false }) {
         <${LibraryRailButton} />
         <${ExtensionRailButtons} />
         <${KeptPageRailButtons} />
-        ${
-            // Behind the server edition's gateway, people and devices are its (PP-21): the rail opens its pages in the
-            // People & account panel (PP-80), on People (Account for a role that may not see people).
-            store.state.server?.gateway
-                ? html`<button
-                    class=${`rail-button rail-ext ${store.state.page?.module === GATEWAY_PAGE ? "open" : ""}`}
-                    data-part="rail-button"
-                    title=${t("Your account and people")}
-                    aria-label=${t("People & account")}
-                    onClick=${() => openGatewayPage("people")}
-                >
-                    <${Icon} name="users" size=${20} />
-                </button>`
-                : collab()
-                ? html`<button
-                    class="rail-button"
-                    data-part="rail-button"
-                    title=${canStart ? t("People and invites") : t("People")}
-                    aria-label=${t("People")}
-                    onClick=${() => openSheet({ type: "people" })}
-                >
-                    <${Icon} name="users" size=${20} />
-                </button>`
-                : html`<button
-                    class="rail-button"
-                    data-part="rail-button"
-                    title=${t("Sign in another device")}
-                    aria-label=${t("Devices")}
-                    onClick=${() => openSheet({ type: "invite" })}
-                >
-                    <${Icon} name="users" size=${20} />
-                </button>`
-        }
         ${
             me?.role === "owner" &&
             roleAllows("providers.signin") &&

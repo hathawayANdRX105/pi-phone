@@ -5,7 +5,6 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { chatUnread } from "../chat.js";
 import { schedulesAvailable, webAvailable } from "../commands.js";
 import { extensionMenuItems, extensionSessionMenuItems, safeMode } from "../extension-ui.js";
-import { openGatewayPage } from "../gateway-panel.js";
 import { useChanges } from "../diff.js";
 import { filesAvailable, setFilesOpen } from "../files-panel.js";
 import { peeksOn, togglePeeks } from "../peeks.js";
@@ -36,7 +35,6 @@ import {
     openSheet,
     scoped,
     setUnread,
-    signOut,
     store,
     roleAllows,
 } from "../store.js";
@@ -620,19 +618,10 @@ export function MenuSheet({ places = true }) {
                 )
             }
             ${item("Your name", () => openSheet({ type: "name" }), me?.name)}
-            ${
-                // Behind the server edition's gateway, accounts, people and devices are its (PP-21).
-                server?.gateway
-                    ? item("Your account", () => openGatewayPage("account"), "password, two-factor, passkeys, people")
-                    : collab()
-                      ? item("People", () => openSheet({ type: "people" }), me?.role === "viewer" ? "you can view" : "")
-                      : item("Sign in another device", () => openSheet({ type: "invite" }))
-            }
             ${item("Running now", () => openSheet({ type: "running" }), "everything Pi is doing")}
             ${item("Spend", () => openSheet({ type: "spend" }), me?.role === "owner" ? "by person and session, limits" : "yours")}
             ${me?.role === "owner" && allowed("providers.signin") && item("Providers", () => openSheet({ type: "providers" }))}
             ${me?.role === "owner" && allowed("providers.signin") && item("GitHub", () => openSheet({ type: "github" }), "for Pi's git and gh")}
-            ${me?.role === "owner" && !server?.gateway && item("Access", () => openSheet({ type: "access" }), "people on your Tailscale network")}
             ${me?.role === "owner" && allowed("machines.use") && item("Machines", () => openSheet({ type: "machines" }), "run sessions on other computers")}
             ${me?.role === "owner" && allowed("machines.use") && item("SSH keys", () => openSheet({ type: "ssh-keys" }), "for machines")}
             ${me?.role === "owner" && allowed("web.search") && webAvailable() && item("Web access", () => openSheet({ type: "web-access" }), "search provider for Pi")}
@@ -700,7 +689,6 @@ export function MenuSheet({ places = true }) {
                     "running work resumes",
                 )
             }
-            ${item(html`<span class="menu-signout">${t("Sign out")}</span>`, signOut)}
         </div>
     <//>`;
 }
