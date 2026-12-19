@@ -23,8 +23,10 @@ import type { ClientEntry } from "./projection.ts";
 /** How the reminder starts: shown in the transcript as sent by the hook (`web/transcript.js`). */
 export const REMINDER_VIA = "hook ui-reminder";
 export const REMINDER_PREFIX = `[via ${REMINDER_VIA}] `;
+/** The follow-up after an answer that wrote a tool's tag as text (`extensions/empty-reply.ts`). */
+export const EMPTY_REPLY_PREFIX = "[via hook emptyReply] ";
 /** The app's follow-ups inside a run: they do not start a turn of their own. */
-const APP_FOLLOW_UPS = [REMINDER_PREFIX, GOAL_PREFIX];
+const APP_FOLLOW_UPS = [REMINDER_PREFIX, GOAL_PREFIX, EMPTY_REPLY_PREFIX];
 
 export const UI_CHECKS: ReadonlySet<string> = new Set(["screenshot", "redline", "browser_screenshot", "browser_redline", "browser_layout_check", "image_compare"]);
 const EDITORS: ReadonlySet<string> = new Set(["write", "edit"]);

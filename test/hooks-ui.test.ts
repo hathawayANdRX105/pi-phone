@@ -125,7 +125,7 @@ for (const [viewport, label] of [[VIEWPORTS.mobile, "390"], [VIEWPORTS.desktop, 
             checked: each.querySelector('[role="switch"]').getAttribute("aria-checked"),
         })))`);
 
-        assert.deepEqual(hooks.map((hook) => [hook.id, hook.state, hook.checked]), [["artifactCheck", "On", "true"], ["uiReminder", "On", "true"], ["compactReminder", "On", "true"]]);
+        assert.deepEqual(hooks.map((hook) => [hook.id, hook.state, hook.checked]), [["artifactCheck", "On", "true"], ["uiReminder", "On", "true"], ["compactReminder", "On", "true"], ["emptyReply", "On", "true"]]);
         assert.match(hooks[0]!.text, /^Check artifacts on publish On Renders the artifact at 390, 1280 and 1920 px/);
         assert.match(hooks[1]!.text, /^Remind to check UI before finishing On Sends Pi one follow-up/);
         assert.match(hooks[2]!.text, /^Remind to compact while waiting On Tells Pi what its session waits on/);

@@ -4338,5 +4338,8 @@
     "off in this session": "本会话中关闭",
     "All files access": "所有文件访问",
     "Your files on this phone: downloads, pictures, other folders. Android asks for all-files access the first time.": "这台手机上的文件：下载、图片和其他文件夹。Android 第一次会请求所有文件访问权限。",
-    "Allow pi-phone your files on Android's page, then come back: this folder opens by itself.": "请在 Android 的页面上允许 pi-phone 访问你的文件，然后回来：这个文件夹会自动打开。"
+    "Allow pi-phone your files on Android's page, then come back: this folder opens by itself.": "请在 Android 的页面上允许 pi-phone 访问你的文件，然后回来：这个文件夹会自动打开。",
+    "Keep going after an empty tool tag": "空标签后继续",
+    "When Pi's answer writes a tool's name as an empty tag in its text (such as <tool_search></tool_search>), which runs nothing, it gets one follow-up saying so and asking for the call itself or a written answer, instead of the turn ending there.": "当 Pi 的回答把工具名写成文本里的空标签（如 <tool_search></tool_search>）时，它什么也不会运行；Pi 会收到一次跟进说明，要求它真正调用工具或写出回答，而不是就此结束这一回合。",
+    "When an answer ends with an empty tag of a tool's name; once a turn.": "当回答以某个工具名的空标签结尾时；每回合一次。"
 }

@@ -427,7 +427,9 @@ function UserEntry({ entry, view, users }) {
             ? t("the hook {name}", { name: t("Remind to check UI before finishing") })
             : via?.[1] === "hook compact-reminder"
               ? t("the hook {name}", { name: t("Remind to compact while waiting") })
-              : via?.[1];
+              : via?.[1] === "hook emptyReply"
+                ? t("the hook {name}", { name: t("Keep going after an empty tool tag") })
+                : via?.[1];
     // Your own messages take the accent; someone else's, their color; one from someone the app does not know (a name
     // the message carries, the main agent, Pi's own schedule), a quiet one.
     const mark =

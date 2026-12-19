@@ -15,7 +15,7 @@
  * beside them on the sheet (`BuiltInBehaviour`), with their own setting's value; their settings stay where they are.
  */
 
-export const HOOK_IDS = ["artifactCheck", "uiReminder", "compactReminder"] as const;
+export const HOOK_IDS = ["artifactCheck", "uiReminder", "compactReminder", "emptyReply"] as const;
 
 export type HookId = (typeof HOOK_IDS)[number];
 
@@ -55,6 +55,14 @@ export const HOOKS: readonly HookInfo[] = [
         title: "Remind to compact while waiting",
         does: "Tells Pi what its session waits on, how full its context is, and what a wake-up after the prompt cache expires would cost against compacting now, so it can call compact_self.",
         when: "When a turn ends while the session waits on subagents, other sessions, CI runs or schedules, with its context past the share set in Compact context; once a wait, never right after a compaction.",
+        default: true,
+        owner: true,
+    },
+    {
+        id: "emptyReply",
+        title: "Keep going after an empty tool tag",
+        does: "When Pi's answer writes a tool's name as an empty tag in its text (such as <tool_search></tool_search>), which runs nothing, it gets one follow-up saying so and asking for the call itself or a written answer, instead of the turn ending there.",
+        when: "When an answer ends with an empty tag of a tool's name; once a turn.",
         default: true,
         owner: true,
     },

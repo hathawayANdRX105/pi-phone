@@ -24,6 +24,11 @@ const TEXTS = {
         does: t("Tells Pi what its session waits on, how full its context is, and what a wake-up after the prompt cache expires would cost against compacting now, so it can call compact_self."),
         when: t("When a turn ends while the session waits on subagents, other sessions, CI runs or schedules, with its context past the share set in Compact context; once a wait, never right after a compaction."),
     }),
+    emptyReply: () => ({
+        title: t("Keep going after an empty tool tag"),
+        does: t("When Pi's answer writes a tool's name as an empty tag in its text (such as <tool_search></tool_search>), which runs nothing, it gets one follow-up saying so and asking for the call itself or a written answer, instead of the turn ending there."),
+        when: t("When an answer ends with an empty tag of a tool's name; once a turn."),
+    }),
 };
 
 /** Each built-in behaviour's words, in the person's language. */

@@ -4318,5 +4318,8 @@
     "off in this session": "tắt trong phiên này",
     "All files access": "Truy cập mọi tệp",
     "Your files on this phone: downloads, pictures, other folders. Android asks for all-files access the first time.": "Tệp của bạn trên điện thoại này: mục tải xuống, ảnh và các thư mục khác. Android sẽ hỏi quyền truy cập mọi tệp trong lần đầu.",
-    "Allow pi-phone your files on Android's page, then come back: this folder opens by itself.": "Hãy cho pi-phone truy cập tệp của bạn trên trang của Android, rồi quay lại: thư mục này sẽ tự mở."
+    "Allow pi-phone your files on Android's page, then come back: this folder opens by itself.": "Hãy cho pi-phone truy cập tệp của bạn trên trang của Android, rồi quay lại: thư mục này sẽ tự mở.",
+    "Keep going after an empty tool tag": "Tiếp tục sau một thẻ công cụ rỗng",
+    "When Pi's answer writes a tool's name as an empty tag in its text (such as <tool_search></tool_search>), which runs nothing, it gets one follow-up saying so and asking for the call itself or a written answer, instead of the turn ending there.": "Khi câu trả lời của Pi viết tên một công cụ thành thẻ rỗng trong văn bản (như <tool_search></tool_search>), không chạy gì cả, Pi nhận một tin nhắn tiếp theo nói rõ điều đó và yêu cầu gọi công cụ thật hoặc viết câu trả lời, thay vì kết thúc lượt ở đó.",
+    "When an answer ends with an empty tag of a tool's name; once a turn.": "Khi câu trả lời kết thúc bằng thẻ rỗng mang tên một công cụ; mỗi lượt một lần."
 }

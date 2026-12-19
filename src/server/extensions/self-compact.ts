@@ -9,12 +9,12 @@ import { GOAL_PREFIX } from "../goals.ts";
 import type { PocketHost } from "../host.ts";
 import { projectEntry } from "../projection.ts";
 import { COMPACT_REMINDER_PREFIX, SELF_COMPACT_MARK, SUMMARY_PREFIX, type TurnInfo, type YieldDecision } from "../self-compact.ts";
-import { REMINDER_PREFIX } from "../ui-reminder.ts";
+import { EMPTY_REPLY_PREFIX, REMINDER_PREFIX } from "../ui-reminder.ts";
 
 /** The decision of one generation's `onYield`, kept so a restart applies it again instead of deciding anew. */
 const DECISION_MEMO = "pocket.self-compact";
 /** The app's follow-ups inside a run: they do not start a turn. */
-const FOLLOW_UPS = [REMINDER_PREFIX, GOAL_PREFIX, COMPACT_REMINDER_PREFIX, SUMMARY_PREFIX];
+const FOLLOW_UPS = [REMINDER_PREFIX, GOAL_PREFIX, COMPACT_REMINDER_PREFIX, SUMMARY_PREFIX, EMPTY_REPLY_PREFIX];
 /** Entries read back for a turn at most. */
 const TURN_ENTRIES = 400;
 
