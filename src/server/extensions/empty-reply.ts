@@ -51,20 +51,15 @@ async function turnEntries(api: HookApi, context: Context): Promise<ClientEntry[
 }
 
 /**
- * The name of a tool written as an empty tag in `text`: `<name>` and `</name>` with only whitespace between, where
- * `name` is one of `tools`. Undefined when there is none (or the tag is not a tool's: `<span></span>` in an example
- * is not a call).
+ * The name of the tool an answer ends on, written as an empty tag: `<name>` and `</name>` (whitespace between) at the
+ * very end of `text`, where `name` is one of `tools`. Undefined otherwise — a tag quoted mid-sentence is talk, not an
+ * attempted call (`<span></span>` in an example is not a call, and a tool's tag named in a sentence is not one either).
  */
 export function emptyToolTag(text: string, tools: ReadonlySet<string>): string | undefined {
-    for (const match of text.matchAll(/<([a-zA-Z_][\w-]*)\s*>\s*<\/\1\s*>/g)) {
-        const name = match[1]!;
+    const match = /<([a-zA-Z_][\w-]*)\s*>\s*<\/\1\s*>\s*$/.exec(text);
+    const name = match?.[1];
 
-        if (tools.has(name)) {
-            return name;
-        }
-    }
-
-    return undefined;
+    return name !== undefined && tools.has(name) ? name : undefined;
 }
 
 /** The follow-up Pi gets: what it wrote, and what to do instead. */
@@ -95,6 +90,8 @@ export default function createEmptyReply(host: PocketHost) {
                     const runtime = api as typeof api & Partial<{ agent: (context: Context) => Promise<{ tools?: { name: string }[]; callable?: { name: string }[] }> }>;
                     const agent = await runtime.agent?.(context);
                     const names = new Set([...(agent?.tools ?? []), ...(agent?.callable ?? [])].map((tool) => tool.name));
+                    // Pi Durable's tool search is an extension's tool of its own: not in the agent's list here.
+                    names.add("tool_search");
                     const tag = emptyToolTag(text, names);
 
                     if (tag === undefined) {

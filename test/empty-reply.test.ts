@@ -51,13 +51,15 @@ async function ask(text: string): Promise<{ texts: string[]; followUps: string[]
     };
 }
 
-test("emptyToolTag finds a tool's name written as an empty tag, and no other", () => {
+test("emptyToolTag finds a tool's name written as an empty tag at the end of the answer, and no other", () => {
     const tools = new Set(["bash", "tool_search"]);
 
-    assert.equal(emptyToolTag(TAGGED, tools), "bash");
+    assert.equal(emptyToolTag(TAGGED, tools), "tool_search");
     assert.equal(emptyToolTag("see <tool_search>  </tool_search>", tools), "tool_search");
     assert.equal(emptyToolTag("An example: <span></span> in HTML.", tools), undefined);
     assert.equal(emptyToolTag("plain words", tools), undefined);
+    // A tag quoted mid-sentence is talk, not an attempted call: the settings text names <tool_search></tool_search>.
+    assert.equal(emptyToolTag("When Pi's answer writes <tool_search></tool_search>, nothing runs.", tools), undefined);
 });
 
 test("an answer that writes a tool's empty tag gets one follow-up, and Pi goes on", async () => {
@@ -65,7 +67,7 @@ test("an answer that writes a tool's empty tag gets one follow-up, and Pi goes o
 
     assert.equal(followUps.length, 1, texts.join("\n"));
     assert.ok(followUps[0]!.includes(EMPTY_REPLY_PREFIX), followUps[0]!);
-    assert.ok(followUps[0]!.includes("<bash></bash>"), followUps[0]!);
+    assert.ok(followUps[0]!.includes("<tool_search></tool_search>"), followUps[0]!);
     assert.match(texts.at(-1)!, /done: \[via hook emptyReply\]/);
 });
 

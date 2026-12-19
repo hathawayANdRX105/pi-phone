@@ -35,11 +35,11 @@ const route: FauxResponseStep = (request) => {
     }
 
     if (role === "user" && text.endsWith("ask me as an object")) {
-        return fauxAssistantMessage([fauxToolCall("interview", { questions: QUESTIONS })], { stopReason: "toolUse" });
+        return fauxAssistantMessage([fauxToolCall("interview", { questions: QUESTIONS } as never)], { stopReason: "toolUse" });
     }
 
     if (role === "user" && text.endsWith("ask me as a list")) {
-        return fauxAssistantMessage([fauxToolCall("interview", { questions: QUESTIONS.questions })], { stopReason: "toolUse" });
+        return fauxAssistantMessage([fauxToolCall("interview", { questions: QUESTIONS.questions } as never)], { stopReason: "toolUse" });
     }
 
     // The helpers on the session's model (interview-helpers.ts).

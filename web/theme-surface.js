@@ -224,5 +224,4 @@ export const PARTS = [
     "subagents-board",
     "extension-page",
     "diff",
-    "sign-in",
 ];

@@ -302,15 +302,27 @@ test("a session marked unread shows it until it is opened", real, async () => {
     const [one] = folderSessions as [ConversationId];
     const click = (selector: string) =>
         page.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    // The row's hover buttons are gone: a session is marked unread (or read) in its sheet (long press on a phone).
+    const fromSheet = async (label: string) => {
+        await until(async () => (await inPage<boolean>(`return JSON.stringify(document.querySelector(".sheet .list-item") !== null)`)), "the session sheet");
+        await page.evaluate(
+            `[...document.querySelectorAll(".sheet .list-item")].find((each) => each.querySelector("span").textContent.trim() === ${JSON.stringify(label)}).click(); return "1"`,
+        );
+        await until(async () => (await inPage<boolean>(`return JSON.stringify(document.querySelector(".sheet") === null)`)), "the sheet closed");
+    };
+    const mark = async (id: ConversationId, label: string) => {
+        await page.evaluate(`(await import("/store.js")).openSheet({ type: "session", id: ${Number(id)} }); return "1"`);
+        await fromSheet(label);
+    };
 
     await fresh();
-    await click(`${row(one)} [aria-label="Mark unread"]`);
+    await mark(one, "Mark unread");
     await marked([one], "marked: stored, a dot, and a bold title");
-    await click(`${row(one)} [aria-label="Mark read"]`);
-    await marked([], "read again from the row");
+    await mark(one, "Mark read");
+    await marked([], "read again from the session sheet");
 
     // A tap on the row opens it.
-    await click(`${row(one)} [aria-label="Mark unread"]`);
+    await mark(one, "Mark unread");
     await marked([one], "marked again");
     await click(`${row(one)} > .session`);
     await until(async () => (await touched()).path === `/s/${one}`, "opened");
