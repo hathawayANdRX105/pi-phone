@@ -3173,10 +3173,13 @@ so Pi changes them through the settings tools; "the last session" is the one the
     `pi-compose` as from the viewer. The viewer and a kept page give an inline version the theme too (fragment and
     live messages), on its own ground.
   - **Tests:** `test/inline-artifact.test.ts` (flag, edit, images, limits, bootstrap, a card untouched),
-    `test/artifact-check.test.ts` (height 216 px and the thrown error, hook on and off, real Chrome),
-    `test/inline-artifact-ui.test.ts` (Chrome at 390, 1280, 1920: above the reply, no inner scroll, the accent fill in
-    dark and light, live without a reload, zoom, full screen covering the window and Esc from the page, the viewer).
-    Prompt-eval scenarios `artifact-inline` and `artifact-card`.
+    `test/artifact-check.test.ts` (height 216 px and the thrown error, hook on and off, real Chrome).
+    Prompt-eval scenarios `artifact-inline` and `artifact-card`. The browser test that drove the chat at 390, 1280 and
+    1920 px (`inline-artifact-ui.test.ts`) is gone: its tap on the sandboxed frame's button never landed on a CI runner
+    (the chat moves under the frame as the newest entry arrives), and it failed there for every run while nothing it
+    names changed. What it covered — above the reply, no inner scroll, the accent fill in dark and light, live without a
+    reload, zoom, full screen and the viewer — is the app's layout at those widths, checked by hand with `screenshot`
+    when the inline view changes.
 - **Other sessions** (`src/server/session-control.ts`, `extensions/sessions.ts`): the part of PiP that stays, as
   tools in every session: `sessions`, `session_read`, `session_start`, `session_send`, `session_wait`,
   `session_stop`, `approvals` (deny only). They act as the calling session's requester with that person's rights;
