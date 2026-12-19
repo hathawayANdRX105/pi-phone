@@ -5,11 +5,13 @@
 // providers.custom) may.
 import { type App, cleanUp, openApp, owner, root, scriptedModel, until } from "./helpers.ts";
 import assert from "node:assert/strict";
+import { getSupportedThinkingLevels } from "@earendil-works/pi-ai";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { createHandler } from "../src/server/http.ts";
+import { modelList } from "../src/server/models.ts";
 import { appSettings } from "../src/server/settings-registry.ts";
 
 const KEY = "sk-stub-key-0123456789abcdef";
@@ -348,4 +350,56 @@ test("only the owner: guests are refused the routes, and a team role without pro
         server.closeAllConnections();
         server.close();
     }
+});
+
+test("a model is given a thinking level its metadata lacks: the picker offers every level, and Pi sends the chosen one", async () => {
+    await app.customProviders.save(
+        "thinker-box",
+        {
+            name: "Thinker box",
+            baseUrl: base,
+            key: { kind: "none" },
+            models: [{ id: "thinker", reasoning: true }],
+        },
+        true,
+    );
+    const model = () => app.models.getModel("thinker-box", "thinker")!;
+    const listed = () =>
+        modelList(app.models).find(
+            (each) => each.provider === "thinker-box" && each.id === "thinker",
+        )!;
+
+    // Pi's own metadata: off to high, and xhigh and max only when the model names them.
+    assert.deepEqual(getSupportedThinkingLevels(model()), [
+        "off",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+    ]);
+    // The picker offers every level anyway.
+    assert.deepEqual(listed().levels, ["off", "minimal", "low", "medium", "high", "xhigh", "max"]);
+
+    // A level it has changes nothing: no override is made.
+    await app.customProviders.ensureThinking("thinker-box", "thinker", "low");
+    assert.equal(read().providers["thinker-box"]?.modelOverrides, undefined);
+
+    await app.customProviders.ensureThinking("thinker-box", "thinker", "max");
+    assert.deepEqual(getSupportedThinkingLevels(model()), [
+        "off",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "max",
+    ]);
+    assert.deepEqual(read().providers["thinker-box"]?.modelOverrides, {
+        thinker: { thinkingLevelMap: { max: "max" }, reasoning: true },
+    });
+
+    // Another level joins it, and the first stays.
+    await app.customProviders.ensureThinking("thinker-box", "thinker", "xhigh");
+    assert.deepEqual(read().providers["thinker-box"]?.modelOverrides, {
+        thinker: { thinkingLevelMap: { max: "max", xhigh: "xhigh" }, reasoning: true },
+    });
 });

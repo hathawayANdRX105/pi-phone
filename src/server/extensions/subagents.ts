@@ -1821,6 +1821,18 @@ export default function createSubagents(host: PocketHost) {
                 thinking =
                     lower ?? (found === undefined ? wanted : clampThinkingLevel(found, wanted));
 
+                // The model lists no level as high as this one: it is given it (models.json's modelOverrides for
+                // its provider), so Pi sends the level chosen instead of the nearest one it lists.
+                if (
+                    found !== undefined &&
+                    lower !== undefined &&
+                    lower !== wanted &&
+                    host.roleOf(host.requesterOf(api.conversationId) ?? "") === "owner"
+                ) {
+                    await host.ensureThinking(found.provider, found.id, wanted);
+                    thinking = wanted;
+                }
+
                 if (thinking !== wanted) {
                     notes.push(`its model has no ${wanted}`);
                 }

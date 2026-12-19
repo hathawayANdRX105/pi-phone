@@ -37,7 +37,7 @@ import { LimitGate, type LimitTuning, noWait, type WaitView, type Waiting } from
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { BACKGROUND_CONTEXT, withAbortSignal } from "@earendil-works/chord/context";
-import { clampThinkingLevel, getCurrentSystemMessage, type ModelThinkingLevel } from "@earendil-works/pi-ai";
+import { getCurrentSystemMessage, getSupportedThinkingLevels, type ModelThinkingLevel } from "@earendil-works/pi-ai";
 import {
     formatSkillsForPrompt,
     getAgentDir,
@@ -2110,6 +2110,8 @@ export class PocketApp {
             subagentRetire: this.subagentRetire,
             text: Object.freeze({ quoted, defang }),
             thinkingLevels: THINKING_LEVELS,
+            ensureThinking: (provider, modelId, level) =>
+                this.customProviders.ensureThinking(provider, modelId, level),
         };
 
         this.#registry = registry;
@@ -9803,10 +9805,15 @@ export class PocketApp {
             );
         }
 
-        const thinkingLevel = clampThinkingLevel(
-            model,
-            (asked.thinkingLevel ?? "off") as ModelThinkingLevel,
-        );
+        const thinkingLevel = model.reasoning
+            ? ((asked.thinkingLevel ?? "off") as ModelThinkingLevel)
+            : "off";
+
+        // As in a session: a level the model does not declare is given to it, so the default keeps it.
+        if (thinkingLevel !== "off" && !getSupportedThinkingLevels(model).includes(thinkingLevel)) {
+            await this.customProviders.ensureThinking(model.provider, model.id, thinkingLevel);
+        }
+
         const before = this.config.defaultModel;
 
         if (

@@ -62,12 +62,19 @@ export function levelAtMost(
         .find((each) => supported.includes(each));
 }
 
-/** Whether a model thinks, and at which levels, and whether it takes images. */
+/** Whether a model thinks, at which levels, and whether it takes images. */
 function capabilities(model: Model<Api>) {
     return {
         reasoning: model.reasoning === true,
         images: model.input.includes("image"),
-        levels: model.reasoning ? getSupportedThinkingLevels(model) : ["off"],
+        // A model with no map of its own offers every level: the app offers them all, and one it does not declare is
+        // given to it when it is chosen (models.json's modelOverrides). A map that is there is someone's own list
+        // (antigravity's variants, an endpoint's form), so it stays as it is.
+        levels: model.reasoning
+            ? model.thinkingLevelMap === undefined
+                ? [...THINKING_LEVELS]
+                : getSupportedThinkingLevels(model)
+            : ["off"],
     };
 }
 
